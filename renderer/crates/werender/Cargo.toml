@@ -1,0 +1,28 @@
+[package]
+name = "werender"
+version = "0.1.0"
+description = "Draws Wallpaper Engine scenes with OpenGL"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+wescene = { path = "../wescene" }
+glow = "0.18"
+khronos-egl = { version = "6", features = ["dynamic"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde_json = "1"
+rustix = { version = "1.1.6", features = ["net", "event", "fs"] }
+rquickjs = { version = "0.15", features = ["loader"] }
+ab_glyph = "0.2"
+libloading = "0.8"
+openh264 = "0.9"
+mp4 = "0.14"
+
+[[bin]]
+name = "werender"
+path = "src/bin/werender.rs"
+
+[[bin]]
+name = "wallpaper-fetcher-renderer"
+path = "src/bin/wallpaper-fetcher-renderer.rs"
