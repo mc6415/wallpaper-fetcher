@@ -21,7 +21,7 @@ final _log = Logger('AutoPlayer');
 /// So do Workshop items the app downloaded itself, which Waywallen doesn't
 /// have (it reads Steam's folders).
 ///
-/// Opt-in for now (`WALLPAPER_FETCHER_ENGINE=auto`).
+/// The default ([createEnginePlayer]).
 class KdeAutoPlayer implements EnginePlayer {
   KdeAutoPlayer(this._builtin, this._waywallen);
 

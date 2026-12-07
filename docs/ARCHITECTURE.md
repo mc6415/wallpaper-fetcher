@@ -194,11 +194,12 @@ desktop monitors and the Fold's screens use the same model.
 | args | CLI parsing | 3 |
 | win32 6.x, ffi | Windows wallpaper COM API, registry, known folders | 5 |
 | androidx.work (Gradle, not pub) | Android background rotation | 4 |
-- Wallpaper Engine (KDE Plasma): played through Waywallen (`waywallen-switch`, its daemon,
-  and the `org.waywallen.kde` Plasma plugin), not the older `wallpaperEngineKde` plugin,
-  whose unmaintained renderer draws current scenes (shaders using `_rt_shadowAtlas`) black.
-  Our own renderer is being built to replace it (`renderer/`, plan in
-  docs/SCENE_RENDERER.md); until it plays a scene, Waywallen does. Details:
+- Wallpaper Engine (KDE Plasma): played through our own Plasma plugin (`plasma/`) and
+  renderer (`renderer/`, plan in docs/SCENE_RENDERER.md) by default, with Waywallen
+  (`waywallen-switch`, its daemon, and the `org.waywallen.kde` Plasma plugin), when
+  installed, for scenes our renderer can't draw faithfully. Not the older
+  `wallpaperEngineKde` plugin, whose unmaintained renderer draws current scenes (shaders
+  using `_rt_shadowAtlas`) black. Waywallen details:
   - `KdeWaywallenPlayer` switches a screen's plugin and sets its `DisplayName` to the
     target's label in one Plasma script (the name first). Waywallen display ids change on
     every reconnect, so displays are looked up by name just before each apply, retrying
@@ -222,12 +223,14 @@ desktop monitors and the Fold's screens use the same model.
     videos, else the Workshop preview, GIFs as a PNG of the first frame). Waywallen ignores
     the key, and writing it doesn't reconnect the display; it does change Plasma's config,
     which is what config watchers notice, since changing items within Waywallen doesn't.
-- Our own player (opt-in, `WALLPAPER_FETCHER_ENGINE`): `builtin` plays everything through
-  our Plasma plugin (`plasma/`) and renderer (`KdeBuiltinPlayer`), which the app copies
-  out of the AppImage into `~/.local/share`. `auto` (`KdeAutoPlayer`) asks the renderer
-  per scene (`wallpaper-fetcher-renderer check`, cached by `SceneSupportChecker`) and
-  sends what it can't draw faithfully to Waywallen. Videos and web pages always go to
-  ours. Unset, Waywallen plays everything. Details in docs/SCENE_RENDERER_LOG.md.
+- Our own player: `KdeAutoPlayer` (the default) asks the renderer per scene
+  (`wallpaper-fetcher-renderer check`, cached by `SceneSupportChecker`) and sends what it
+  can't draw faithfully to Waywallen, if Waywallen is installed and running; everything
+  else, and everything when Waywallen isn't there, plays through our plugin and renderer
+  (`KdeBuiltinPlayer`), which the app copies out of the AppImage into `~/.local/share`.
+  Videos, web pages and items only the app downloaded always go to ours.
+  `WALLPAPER_FETCHER_ENGINE=builtin` or `=waywallen` picks one player for everything.
+  Details in docs/SCENE_RENDERER_LOG.md.
 
 ## Known risks
 1. Fold cover screen relies on undocumented One UI `which` bits. Works on One UI 9 /
@@ -236,4 +239,5 @@ desktop monitors and the Fold's screens use the same model.
 3. WorkManager timing on Android is approximate and can be delayed further by battery
    saving (Doze, app standby).
 4. Waywallen is young (0.x) and its CLI's JSON isn't documented as stable; the parsing is
-   covered by tests against saved output (`test/fixtures/waywallen/`).
+   covered by tests against saved output (`test/fixtures/waywallen/`). It's optional now:
+   without it, everything plays through our own renderer.

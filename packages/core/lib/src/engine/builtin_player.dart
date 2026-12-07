@@ -137,8 +137,9 @@ class OwnPluginInstall {
 /// web pages itself, and scenes through wallpaper-fetcher-renderer. Items
 /// are found on disk ([EngineLibrary]).
 ///
-/// Opt-in for now (`WALLPAPER_FETCHER_ENGINE=builtin`): the renderer doesn't
-/// draw every scene yet (see docs/SCENE_RENDERER.md).
+/// On its own with `WALLPAPER_FETCHER_ENGINE=builtin`; otherwise
+/// [KdeAutoPlayer] uses it for what the renderer draws faithfully (it
+/// doesn't draw every scene yet, see docs/SCENE_RENDERER.md).
 class KdeBuiltinPlayer implements EnginePlayer {
   KdeBuiltinPlayer(
     this._kde, {

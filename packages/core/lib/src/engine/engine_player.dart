@@ -64,7 +64,7 @@ enum EngineAvailability {
   notRunning("Waywallen isn't running. Open it, then try again."),
   builtinMissing(
     "This build doesn't include the built-in Wallpaper Engine player, and it isn't installed. "
-    'Use a release AppImage, or unset WALLPAPER_FETCHER_ENGINE to play through Waywallen.',
+    'Use a release AppImage, or set WALLPAPER_FETCHER_ENGINE=waywallen to play through Waywallen.',
   );
 
   const EngineAvailability(this.problem);
@@ -151,18 +151,18 @@ abstract interface class EnginePlayer {
 /// can't be played yet (only KDE Plasma so far). [settings] keeps a volume
 /// chosen while nothing played.
 ///
-/// Waywallen plays them unless `WALLPAPER_FETCHER_ENGINE` picks our own
-/// plugin and renderer, which are still being built: `builtin` for
-/// everything ([KdeBuiltinPlayer]), `auto` for what the renderer can draw
-/// faithfully, with Waywallen for the rest ([KdeAutoPlayer]).
+/// Our own plugin and renderer play what the renderer can draw faithfully,
+/// and Waywallen, if it's installed, the rest ([KdeAutoPlayer]).
+/// `WALLPAPER_FETCHER_ENGINE` can pick one player for everything instead:
+/// `builtin` ([KdeBuiltinPlayer]) or `waywallen` ([KdeWaywallenPlayer]).
 EnginePlayer? createEnginePlayer(WallpaperSetter setter, {SettingsStore? settings, Map<String, String>? environment}) {
   if (setter is! KdeSetter) return null;
   KdeWaywallenPlayer waywallen() =>
       KdeWaywallenPlayer(setter, WaywallenClient(), audio: RendererAudio(), settings: settings);
   return switch ((environment ?? Platform.environment)['WALLPAPER_FETCHER_ENGINE']) {
     'builtin' => KdeBuiltinPlayer(setter, settings: settings),
-    'auto' => KdeAutoPlayer(KdeBuiltinPlayer(setter, settings: settings), waywallen()),
-    _ => waywallen(),
+    'waywallen' => waywallen(),
+    _ => KdeAutoPlayer(KdeBuiltinPlayer(setter, settings: settings), waywallen()),
   };
 }
 

@@ -2824,3 +2824,20 @@ offered only to accounts that own it, and a confirmation when it's found already
   order, progress, failure, stop, remove, detection); app 43 (the tile's four states); renderer
   52 + 39.
 
+
+## 2026-12-07: Our own player by default
+
+Until now our plugin and renderer played anything only with `WALLPAPER_FETCHER_ENGINE=auto`
+or `=builtin`; unset, everything went to Waywallen. Every test run set the variable, so this
+went unnoticed. The release AppImage then said "Waywallen isn't running" on the Engine tab,
+and hid the Steam Workshop, which is only offered with our player.
+
+`createEnginePlayer` now returns `KdeAutoPlayer` unless told otherwise:
+- `auto`, or unset: our renderer plays what it draws faithfully. Waywallen, if it's
+  installed and running, plays the rest. Without it, everything goes to ours.
+- `builtin`: everything through ours.
+- `waywallen`: everything through Waywallen, as before.
+
+The auto player's availability is our plugin's whenever the AppImage carries it, so
+Waywallen's problems ("isn't installed", "isn't running") show only when ours is missing:
+a development run without `WALLPAPER_FETCHER_PLASMA_PACKAGE` and `WALLPAPER_FETCHER_RENDERER`.

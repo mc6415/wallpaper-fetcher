@@ -59,9 +59,8 @@ Download from the repository's **Releases** page:
    from what (whole library, favourites, a tag, a source, or today's Bing / Wikimedia
    picture), shuffled or in order, and which screens. Each screen gets a different image.
 7. **Engine** (KDE Plasma only): play animated Wallpaper Engine scenes, videos and web
-   wallpapers from your Steam library on any monitor, through
-   [Waywallen](https://github.com/waywallen/waywallen). See
-   [Wallpaper Engine](#wallpaper-engine) below for the one-off setup.
+   wallpapers from your Steam library, or downloaded from the Steam Workshop, on any
+   monitor. See [Wallpaper Engine](#wallpaper-engine) below.
 
 ### Tray and start on login
 
@@ -193,27 +192,27 @@ Not included: **Pexels** (its API guidelines forbid wallpaper apps) and **NASA A
 
 ### Wallpaper Engine
 
-Wallpaper Engine items (Steam app 431960) play through Waywallen, which renders them in
-its own daemon and shows them through a Plasma wallpaper plugin. Wallpaper Fetcher lists
-what Waywallen found and tells it what to play where. Setup, once:
+Wallpaper Engine items (Steam app 431960) play through Wallpaper Fetcher's own Plasma
+wallpaper plugin (`dev.mcoombes.wallpaperfetcher`, which the app installs for you): scenes
+through its built-in renderer, videos and web wallpapers directly. Nothing else needs
+installing. The Engine tab lists items from your Steam library and those the app downloaded
+from the Workshop.
 
-1. Install Waywallen (on Arch, the AUR `waywallen` package; `waywallen-bin` installs its
-   files readable by root only). Its renderers need FFmpeg 7's libraries (`ffmpeg7.1`
-   from the AUR on Arch).
-2. Open Waywallen, then Plugins → + → the open-wallpaper-engine plugin.
-3. Add your Steam folder as a Wallpaper Engine library.
+Playing an item on a monitor switches that monitor's Plasma wallpaper plugin to ours;
+setting an image switches it back to the image plugin. Scheduled rotation leaves a monitor
+playing a Wallpaper Engine item alone; **Next** still changes it.
 
-Playing an item on a monitor switches that monitor's Plasma wallpaper plugin to
-Waywallen's (`org.waywallen.kde`) and names its display after the monitor; setting an
-image switches it back to the image plugin. The first time a monitor switches over takes
-a few seconds. Scheduled rotation leaves a monitor playing a Wallpaper Engine item alone;
-**Next** still changes it. Only scenes Waywallen's renderer supports look right; video and
-web wallpapers are simple.
+The renderer doesn't draw every scene exactly as Wallpaper Engine does yet; an item's panel
+says when one may look different, and why. If
+[Waywallen](https://github.com/waywallen/waywallen) is installed and set up (its
+open-wallpaper-engine plugin, with your Steam folder as a library), scenes our renderer
+can't draw faithfully play through it instead, switching that monitor to Waywallen's
+plugin (`org.waywallen.kde`). `WALLPAPER_FETCHER_ENGINE=builtin` or `=waywallen` when
+starting the app plays everything through one of them.
 
 Sound: the Engine tab's bar has a mute button and a volume slider for all Wallpaper Engine
-items, and an item's panel can switch its own sound off (scenes and videos). The level is
-the one Plasma's volume control shows for "Waywallen Renderer", and it carries over to the
-next item.
+items, and an item's panel can switch its own sound off (scenes and videos). Sound starts
+muted, as in Wallpaper Engine, and the level carries over to the next item.
 
 #### Downloading from the Steam Workshop
 
@@ -233,8 +232,8 @@ Wallpaper Engine.
   forget.
 - Items download to `steamcmd/home/Steam/steamapps/workshop/content/431960/` in that
   folder. Items Steam has too play from Steam's copy.
-- Waywallen only sees Steam's folders, so items only the app downloaded play through the
-  built-in renderer. An item's panel has **Remove this download**.
+- Items only the app downloaded always play through the built-in renderer (Waywallen
+  only sees Steam's folders). An item's panel has **Remove this download**.
 - Scenes need Wallpaper Engine's shared effects, shaders and textures. **Settings → Steam
   Workshop** says where it found Wallpaper Engine. If it isn't installed through Steam and
   your account owns it, the same place has **Install Wallpaper Engine**. That downloads the
@@ -246,7 +245,7 @@ Wallpaper Engine.
   to those pages can break it until the app is updated. Downloading doesn't depend on them.
 
 For tools that take colours from the wallpaper (matugen, pywal and the like), each monitor's
-Waywallen settings get an `Image` entry, like an image wallpaper's: a still of what it
+wallpaper plugin settings get an `Image` entry, like an image wallpaper's: a still of what it
 plays. Videos give a full-size frame (needs `ffmpeg`); scenes and web wallpapers give their
 Workshop preview, which can be small. Stills are kept in
 `~/.cache/dev.mcoombes.wallpaperfetcher/engine-stills`.

@@ -676,14 +676,18 @@ void main() {
     });
   });
 
-  test('WALLPAPER_FETCHER_ENGINE picks the player', () {
+  test('our own player by default, with WALLPAPER_FETCHER_ENGINE picking one for everything', () {
     final kde = KdeSetter(shell: _Plasma());
-    expect(createEnginePlayer(kde, environment: const {}), isA<KdeWaywallenPlayer>());
+    expect(createEnginePlayer(kde, environment: const {}), isA<KdeAutoPlayer>());
+    expect(createEnginePlayer(kde, environment: const {'WALLPAPER_FETCHER_ENGINE': 'auto'}), isA<KdeAutoPlayer>());
     expect(
       createEnginePlayer(kde, environment: const {'WALLPAPER_FETCHER_ENGINE': 'builtin'}),
       isA<KdeBuiltinPlayer>(),
     );
-    expect(createEnginePlayer(kde, environment: const {'WALLPAPER_FETCHER_ENGINE': 'auto'}), isA<KdeAutoPlayer>());
+    expect(
+      createEnginePlayer(kde, environment: const {'WALLPAPER_FETCHER_ENGINE': 'waywallen'}),
+      isA<KdeWaywallenPlayer>(),
+    );
   });
 
   group('SceneSupportChecker', () {
