@@ -74,7 +74,7 @@ void main() {
 
   test('help and usage errors', () async {
     expect(await run([]), exitOk);
-    expect(out.toString(), contains('Usage: wallpaper-fetcher'));
+    expect(out.toString(), contains('Usage: stagehand'));
     expect(await run(['dance']), exitUsage);
     expect(err.toString(), contains('Unknown command "dance"'));
     expect(await run(['next', '--bogus']), exitUsage);

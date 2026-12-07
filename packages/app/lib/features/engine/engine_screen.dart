@@ -67,7 +67,7 @@ class EngineScreen extends ConsumerWidget {
         AsyncValue(value: null, hasValue: true) => const MessageView(
           icon: Icons.desktop_access_disabled_outlined,
           title: 'Not available on this desktop',
-          message: 'Wallpaper Engine items play through Waywallen, which Wallpaper Fetcher supports on KDE Plasma only so far.',
+          message: 'Stagehand plays Wallpaper Engine items on KDE Plasma only so far.',
         ),
         AsyncValue(value: EngineAvailability.ready) => const _EngineGrid(),
         AsyncValue(value: final state?) => MessageView(

@@ -353,7 +353,7 @@ class SettingsScreen extends ConsumerWidget {
               header('About'),
               const ListTile(
                 leading: Icon(Icons.info_outline),
-                title: Text('Wallpaper Fetcher'),
+                title: Text('Stagehand'),
                 subtitle: Text('Version 0.6.3'),
               ),
               ListTile(

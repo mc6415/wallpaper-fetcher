@@ -18,7 +18,7 @@ instead of digging through system settings menus.
   target. Emulator `Pixel_9_API_36` is available as a fallback.
 
 ## Decisions from Phase 0 (details in `docs/ARCHITECTURE.md`)
-- Name: Wallpaper Fetcher. App ID: `dev.mcoombes.wallpaperfetcher`.
+- Name: Wallpaper Fetcher (renamed Stagehand on 2026-12-07; the id stays). App ID: `dev.mcoombes.wallpaperfetcher`.
 - Desktop: a different image per monitor by default; default minimum resolution 3840x2160.
 - Fold: a separate image per screen if possible, otherwise one image cropped per screen.
 - Desktop rotation runs from the tray icon.

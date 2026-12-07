@@ -39,7 +39,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Welcome to Wallpaper Fetcher'), findsOneWidget);
+    expect(find.text('Welcome to Stagehand'), findsOneWidget);
     expect(find.text('Use this folder'), findsOneWidget);
     await unmount(tester);
   });

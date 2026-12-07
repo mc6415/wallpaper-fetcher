@@ -56,7 +56,7 @@ typedef CommandCallback = Future<CommandResponse> Function(CommandRequest reques
 
 class IpcAlreadyRunning implements Exception {
   @override
-  String toString() => 'Another Wallpaper Fetcher is already running.';
+  String toString() => 'Another Stagehand is already running.';
 }
 
 /// Listens on a Unix socket (private to the user under `$XDG_RUNTIME_DIR`).
@@ -139,16 +139,16 @@ class IpcClient {
       socket.writeln(jsonEncode(request.toJson()));
       await socket.flush();
       final reply = (await utf8.decoder.bind(socket).join().timeout(timeout)).trim();
-      if (reply.isEmpty) return const CommandResponse.error('Wallpaper Fetcher closed without answering.');
+      if (reply.isEmpty) return const CommandResponse.error('Stagehand closed without answering.');
       final json = jsonDecode(reply);
-      if (json is! Map) return const CommandResponse.error('Wallpaper Fetcher sent an unreadable answer.');
+      if (json is! Map) return const CommandResponse.error('Stagehand sent an unreadable answer.');
       return CommandResponse.fromJson(json.cast<String, Object?>());
     } on TimeoutException {
-      return const CommandResponse.error('Wallpaper Fetcher took too long to answer.');
+      return const CommandResponse.error('Stagehand took too long to answer.');
     } on FormatException {
-      return const CommandResponse.error('Wallpaper Fetcher sent an unreadable answer.');
+      return const CommandResponse.error('Stagehand sent an unreadable answer.');
     } on SocketException {
-      return const CommandResponse.error('Wallpaper Fetcher closed without answering.');
+      return const CommandResponse.error('Stagehand closed without answering.');
     } finally {
       socket.destroy();
     }

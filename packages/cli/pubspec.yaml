@@ -1,5 +1,5 @@
 name: wallpaper_fetcher_cli
-description: Command-line controls for Wallpaper Fetcher (for keyboard shortcuts and scripts).
+description: Command-line controls for Stagehand (for keyboard shortcuts and scripts).
 publish_to: none
 version: 0.6.3
 
@@ -9,6 +9,7 @@ environment:
 resolution: workspace
 
 executables:
+  stagehand: wallpaper_fetcher
   wallpaper-fetcher: wallpaper_fetcher
 
 dependencies:

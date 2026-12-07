@@ -1,13 +1,16 @@
-; Wallpaper Fetcher installer (Inno Setup 6). Built in CI from the repo root:
+; Stagehand installer (Inno Setup 6). Built in CI from the repo root:
 ;   iscc /DAppVersion=0.6.0 packaging\windows\wallpaper-fetcher.iss
 ; after `flutter build windows --release` (packages/app) and
 ; `dart build cli -t bin/wallpaper_fetcher.dart -o ../../build/cli` (packages/cli).
-; Writes build\dist\Wallpaper_Fetcher-<version>-Setup.exe.
+; Writes build\dist\Stagehand-<version>-Setup.exe.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
-#define AppName "Wallpaper Fetcher"
+#define AppName "Stagehand"
+; The app's name until 0.7. Start on login's Run value still has it
+; (Autostart.windowsValueName), and upgrades remove its old shortcuts.
+#define OldAppName "Wallpaper Fetcher"
 ; Also the Start menu shortcut's AppUserModelID, which Windows needs before it
 ; shows the app's notifications (AppPaths.appId in the code).
 #define AppUserModelId "dev.mcoombes.wallpaperfetcher"
@@ -23,12 +26,13 @@ AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=dev.mcoombes
 VersionInfoVersion={#AppVersion}
-; Per user, no administrator prompt: %LOCALAPPDATA%\Programs\Wallpaper Fetcher.
+; Per user, no administrator prompt: %LOCALAPPDATA%\Programs\Stagehand. An upgrade
+; keeps the folder it was installed in (Wallpaper Fetcher, before 0.7).
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\{#AppName}
 DisableProgramGroupPage=yes
 OutputDir={#Root}\build\dist
-OutputBaseFilename=Wallpaper_Fetcher-{#AppVersion}-Setup
+OutputBaseFilename=Stagehand-{#AppVersion}-Setup
 SetupIconFile={#Root}\packages\app\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
@@ -44,12 +48,18 @@ CloseApplications=yes
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
-Name: "addtopath"; Description: "Add the wallpaper-fetcher command to PATH (for scripts and keyboard shortcuts)"
+Name: "addtopath"; Description: "Add the stagehand command to PATH (for scripts and keyboard shortcuts)"
 
 [Files]
 Source: "{#Root}\packages\app\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "{#Root}\build\cli\bundle\*"; DestDir: "{app}\cli"; Flags: recursesubdirs ignoreversion
+Source: "{#Root}\packaging\windows\stagehand.cmd"; DestDir: "{app}\{#CliDir}"; Flags: ignoreversion
+; The old name, for scripts that use it.
 Source: "{#Root}\packaging\windows\wallpaper-fetcher.cmd"; DestDir: "{app}\{#CliDir}"; Flags: ignoreversion
+
+[InstallDelete]
+Type: files; Name: "{autoprograms}\{#OldAppName}.lnk"
+Type: files; Name: "{autodesktop}\{#OldAppName}.lnk"
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; AppUserModelID: "{#AppUserModelId}"
@@ -116,6 +126,6 @@ begin
   begin
     RemoveFromPath(ExpandConstant('{app}\{#CliDir}'));
     // Start on login, if it was turned on (Autostart in the app).
-    RegDeleteValue(HKCU, RunKey, '{#AppName}');
+    RegDeleteValue(HKCU, RunKey, '{#OldAppName}');
   end;
 end;

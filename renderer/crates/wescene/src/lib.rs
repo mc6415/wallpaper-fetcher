@@ -1,5 +1,5 @@
 //! Reads Wallpaper Engine scenes: packages (`.pkg`), textures (`.tex`), and
-//! the JSON that describes a scene, for Wallpaper Fetcher's own renderer.
+//! the JSON that describes a scene, for Stagehand's own renderer.
 //!
 //! Formats were worked out from the files themselves and checked against
 //! every scene installed while writing this; nothing here comes from

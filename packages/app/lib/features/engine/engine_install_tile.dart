@@ -56,7 +56,7 @@ class WallpaperEngineInstallTile extends ConsumerWidget {
         title: Text(found.byApp ? 'Wallpaper Engine installed' : 'Wallpaper Engine found'),
         subtitle: Text(
           found.byApp
-              ? 'Installed by Wallpaper Fetcher in ${found.dir}. $_why'
+              ? 'Installed by Stagehand in ${found.dir}. $_why'
               : 'In your Steam library, in ${found.dir}. $_why',
         ),
         trailing: found.byApp
@@ -119,7 +119,7 @@ class WallpaperEngineInstallTile extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Remove Wallpaper Engine?'),
         content: const Text(
-          "This deletes the copy Wallpaper Fetcher installed. Scenes that use its shared effects won't look right "
+          "This deletes the copy Stagehand installed. Scenes that use its shared effects won't look right "
           'until it is installed again.',
         ),
         actions: [

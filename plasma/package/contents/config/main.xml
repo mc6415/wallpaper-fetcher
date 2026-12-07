@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Written by Wallpaper Fetcher through Plasma's scripting API; see
+<!-- Written by Stagehand through Plasma's scripting API; see
      packages/core/lib/src/setters/linux/kde_setter.dart. -->
 <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

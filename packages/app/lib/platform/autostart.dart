@@ -10,6 +10,8 @@ abstract final class Autostart {
   static bool get supported => Platform.isLinux || Platform.isWindows;
 
   static const windowsRunKey = r'Software\Microsoft\Windows\CurrentVersion\Run';
+  /// The Run value's name. Kept from the app's old name (Wallpaper Fetcher), so
+  /// turning it off still finds the value earlier versions wrote.
   static const windowsValueName = 'Wallpaper Fetcher';
 
   static File get _entry {
@@ -52,7 +54,7 @@ abstract final class Autostart {
   static String desktopEntry(String executable) => '''
 [Desktop Entry]
 Type=Application
-Name=Wallpaper Fetcher
+Name=Stagehand
 Comment=Keeps your wallpaper rotating from the system tray
 Exec="${executable.replaceAll('"', r'\"')}" --hidden
 Icon=preferences-desktop-wallpaper

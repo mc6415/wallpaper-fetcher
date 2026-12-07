@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Wallpaper Fetcher
+Name=Stagehand
 GenericName=Wallpaper manager
 Comment=Fetch wallpapers, keep a library, and change your wallpaper in a click or two
 Exec=wallpaper_fetcher

@@ -11,7 +11,7 @@
 # - `dart build cli -t bin/wallpaper_fetcher.dart -o ../../build/cli` in packages/cli;
 # - `plasma/build.sh` (the Plasma wallpaper plugin, with its QML module);
 # - `cargo build --release --bin wallpaper-fetcher-renderer` in renderer.
-# Writes build/dist/Wallpaper_Fetcher-VERSION-x86_64.AppImage.
+# Writes build/dist/Stagehand-VERSION-x86_64.AppImage.
 #
 # The plugin and the renderer go in usr/lib/wallpaper-fetcher-plasma/ and
 # usr/lib/wallpaper-fetcher-renderer/, where the app looks for them to
@@ -25,7 +25,7 @@ here="$root/packaging/linux"
 app_bundle="$root/packages/app/build/linux/x64/release/bundle"
 cli_bundle="$root/build/cli/bundle"
 appdir="$root/build/AppDir"
-out="$root/build/dist/Wallpaper_Fetcher-$version-x86_64.AppImage"
+out="$root/build/dist/Stagehand-$version-x86_64.AppImage"
 
 [ -x "$app_bundle/wallpaper_fetcher" ] || { echo "No app build at $app_bundle" >&2; exit 1; }
 [ -x "$cli_bundle/bin/wallpaper_fetcher" ] || { echo "No command-line build at $cli_bundle" >&2; exit 1; }

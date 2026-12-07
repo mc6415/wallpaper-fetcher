@@ -1,4 +1,4 @@
-# Wallpaper Fetcher
+# Stagehand
 
 Fetches wallpapers from online sources, keeps them in a local library folder, and sets
 them as your desktop or lock-screen wallpaper in a couple of clicks — a different image on
@@ -6,6 +6,10 @@ each monitor if you like.
 
 Targets Linux, Windows and Android. See [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) for the full
 plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how it's put together.
+
+Stagehand was called Wallpaper Fetcher until version 0.7. The `wallpaper-fetcher` command
+still works, and your library, settings and data folders keep their old names
+(`dev.mcoombes.wallpaperfetcher`), so nothing needs moving.
 
 ## Status
 
@@ -36,9 +40,9 @@ Download from the repository's **Releases** page:
 
 | | File | |
 |---|---|---|
-| Linux | `Wallpaper_Fetcher-<version>-x86_64.AppImage` | `chmod +x` it and run it. It's also the command line (below). Built on Ubuntu 22.04, so it runs on that and anything newer; needs GTK 3 and, for API keys, libsecret, which desktops have. |
-| Windows 10 (1803+) / 11 | `Wallpaper_Fetcher-<version>-Setup.exe` | Installs for you only (no administrator) into `%LOCALAPPDATA%\Programs`, with a Start menu entry and, if you tick it, the `wallpaper-fetcher` command on PATH. Not code-signed, so SmartScreen asks first ("More info" → "Run anyway"). Uninstalls from Settings → Apps; your library and settings stay. |
-| Android 8+ | `Wallpaper_Fetcher-<version>.apk` | Allow installing apps from your browser or file manager when asked. Release builds are signed with the project's release key, so a debug build (from `flutter run`) has to be uninstalled first, which deletes a library kept in the app's own storage. |
+| Linux | `Stagehand-<version>-x86_64.AppImage` | `chmod +x` it and run it. It's also the command line (below). Built on Ubuntu 22.04, so it runs on that and anything newer; needs GTK 3 and, for API keys, libsecret, which desktops have. |
+| Windows 10 (1803+) / 11 | `Stagehand-<version>-Setup.exe` | Installs for you only (no administrator) into `%LOCALAPPDATA%\Programs`, with a Start menu entry and, if you tick it, the `stagehand` command on PATH. Not code-signed, so SmartScreen asks first ("More info" → "Run anyway"). Uninstalls from Settings → Apps; your library and settings stay. |
+| Android 8+ | `Stagehand-<version>.apk` | Allow installing apps from your browser or file manager when asked. Release builds are signed with the project's release key, so a debug build (from `flutter run`) has to be uninstalled first, which deletes a library kept in the app's own storage. |
 
 ## Using it
 
@@ -64,7 +68,7 @@ Download from the repository's **Releases** page:
 
 ### Tray and start on login
 
-Closing the window leaves Wallpaper Fetcher in the tray (Settings can change that), where
+Closing the window leaves Stagehand in the tray (Settings can change that), where
 its menu has Next, Previous, Add to favourites (per screen), Pause rotation, Open and Quit.
 **Settings → Start when I log in** adds an autostart entry (Linux) or a `Run` registry
 value (Windows) that starts it hidden in the tray. Opening the app again while it's
@@ -73,18 +77,18 @@ running brings the existing window forward.
 ### Command line and keyboard shortcuts
 
 ```sh
-wallpaper-fetcher next                     # next wallpaper on every rotation screen
-wallpaper-fetcher previous --screen DP-2   # back one, on one screen
-wallpaper-fetcher favourite                # favourite what's on the main monitor
-wallpaper-fetcher status                   # what's on each screen, and the schedule
-wallpaper-fetcher screens                  # screen ids for --screen
-wallpaper-fetcher apply wallhaven/wallhaven_abc.jpg --all
-wallpaper-fetcher engine                   # list Wallpaper Engine items
-wallpaper-fetcher engine 1851524277 --screen DP-2   # play one (Workshop id or name)
-wallpaper-fetcher engine volume 30         # Wallpaper Engine volume (0-100)
-wallpaper-fetcher engine mute | unmute
-wallpaper-fetcher engine listen on | off   # scenes respond to music (built-in player only)
-wallpaper-fetcher pause | resume | show | quit
+stagehand next                     # next wallpaper on every rotation screen
+stagehand previous --screen DP-2   # back one, on one screen
+stagehand favourite                # favourite what's on the main monitor
+stagehand status                   # what's on each screen, and the schedule
+stagehand screens                  # screen ids for --screen
+stagehand apply wallhaven/wallhaven_abc.jpg --all
+stagehand engine                   # list Wallpaper Engine items
+stagehand engine 1851524277 --screen DP-2   # play one (Workshop id or name)
+stagehand engine volume 30         # Wallpaper Engine volume (0-100)
+stagehand engine mute | unmute
+stagehand engine listen on | off   # scenes respond to music (built-in player only)
+stagehand pause | resume | show | quit
 ```
 
 It talks to the running app over a socket in `$XDG_RUNTIME_DIR` (on Windows, in the app's
@@ -98,11 +102,12 @@ or in the Start menu); screen ids there are `DISPLAY1`, `DISPLAY2`…
 Where the command comes from:
 
 - **AppImage**: the AppImage itself takes the commands
-  (`~/Apps/Wallpaper_Fetcher-0.6.3-x86_64.AppImage next`). For the short name, the
-  Rotation tab's **Add wallpaper-fetcher to ~/.local/bin** button links it there.
-- **Windows installer**: `wallpaper-fetcher` on PATH if you ticked that box; keyboard
-  shortcuts should use the full path the Rotation tab shows
-  (`…\Programs\Wallpaper Fetcher\cli\bin\wallpaper_fetcher.exe`).
+  (`~/Apps/Stagehand-0.7.0-x86_64.AppImage next`). For the short name, the Rotation
+  tab's **Add stagehand to ~/.local/bin** button links it there.
+- **Windows installer**: `stagehand` on PATH if you ticked that box; keyboard shortcuts
+  should use the full path the Rotation tab shows
+  (`…\Programs\Stagehand\cli\bin\wallpaper_fetcher.exe`; an upgrade from Wallpaper
+  Fetcher keeps its `Programs\Stagehand` folder).
 - **From source**: `dart build cli -t bin/wallpaper_fetcher.dart -o ../../build/cli` in
   `packages/cli`; the executable is `build/cli/bundle/bin/wallpaper_fetcher`.
 
@@ -192,7 +197,7 @@ Not included: **Pexels** (its API guidelines forbid wallpaper apps) and **NASA A
 
 ### Wallpaper Engine
 
-Wallpaper Engine items (Steam app 431960) play through Wallpaper Fetcher's own Plasma
+Wallpaper Engine items (Steam app 431960) play through Stagehand's own Plasma
 wallpaper plugin (`dev.mcoombes.wallpaperfetcher`, which the app installs for you): scenes
 through its built-in renderer, videos and web wallpapers directly. Nothing else needs
 installing. The Engine tab lists items from your Steam library and those the app downloaded
@@ -218,23 +223,23 @@ muted, as in Wallpaper Engine, and the level carries over to the next item.
 
 [Waywallen](https://github.com/waywallen/waywallen) is a wallpaper manager for many Linux
 desktops. It plays Wallpaper Engine items through a separate add-on,
-[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine). Wallpaper Fetcher
+[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine). Stagehand
 used it for Wallpaper Engine items before it had its own player. The two compare like this:
 
-| | Wallpaper Fetcher's own player | Waywallen |
+| | Stagehand's own player | Waywallen |
 |---|---|---|
 | Desktops | KDE Plasma 6 only | KDE Plasma, GNOME, Hyprland, Niri, Wayfire, COSMIC, Sway |
 | Setup on Plasma | Nothing extra: the AppImage carries the plugin and renderer and installs them the first time something plays | Waywallen itself, its Plasma plugin, the open-wallpaper-engine add-on (a ZIP from GitHub, added in Waywallen's Plugins page), and your Steam folder added as a library |
 | Scenes | Its own OpenGL renderer. It passes its own check on all 80 scenes it was tested against, and an item's panel says when a scene may look different | open-wallpaper-engine's Vulkan renderer |
 | Videos and web wallpapers | Played in the Plasma plugin, with Qt Multimedia and Qt WebEngine | Waywallen's video renderer, and the add-on's Chromium-based web host |
 | Workshop items | Searched and downloaded in the app through SteamCMD, with no Steam client needed (your account must own Wallpaper Engine) | Read from your Steam library, so they're downloaded through Steam with Wallpaper Engine installed |
-| Sound | Volume and mute for all items, sound off per item, and scenes that react to music | A global mute and sound off per item, but no volume of its own (Wallpaper Fetcher sets the level through the desktop's mixer) |
-| What's playing | Known for each screen | Not reported (Wallpaper Fetcher goes by its own history) |
+| Sound | Volume and mute for all items, sound off per item, and scenes that react to music | A global mute and sound off per item, but no volume of its own (Stagehand sets the level through the desktop's mixer) |
+| What's playing | Known for each screen | Not reported (Stagehand goes by its own history) |
 | Beyond Wallpaper Engine | Image wallpapers from many sources, with rotation and history, on Linux, Windows and Android | Its own library and UI, with images, videos, 3D models, and sources such as Wallhaven and Pixiv |
 
 On KDE Plasma, the built-in player is the all-in-one choice: install the AppImage and Wallpaper
 Engine items play. Waywallen makes sense on other desktops, or when you want it for the odd
-scene our renderer doesn't draw faithfully yet. With both installed, Wallpaper Fetcher hands
+scene our renderer doesn't draw faithfully yet. With both installed, Stagehand hands
 those scenes to it automatically.
 
 #### Downloading from the Steam Workshop

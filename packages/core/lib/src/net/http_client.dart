@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 import 'retry_interceptor.dart';
 
-const defaultUserAgent = 'WallpaperFetcher/0.3 (Dart)';
+const defaultUserAgent = 'Stagehand/0.3 (Dart)';
 
 Dio createHttpClient({String userAgent = defaultUserAgent}) {
   final dio = Dio(

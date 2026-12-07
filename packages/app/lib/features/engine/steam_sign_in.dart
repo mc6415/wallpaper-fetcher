@@ -172,7 +172,7 @@ class _SteamSignInDialogState extends ConsumerState<SteamSignInDialog> implement
             const SizedBox(height: 12),
             Text(
               "Your password goes only to SteamCMD, Valve's own Steam tool, which the app runs on this computer. "
-              "Wallpaper Fetcher doesn't keep it: SteamCMD remembers the sign-in itself. The first time, the app "
+              "Stagehand doesn't keep it: SteamCMD remembers the sign-in itself. The first time, the app "
               'downloads SteamCMD from Valve (about 200 MB once set up).',
               style: muted,
             ),

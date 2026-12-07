@@ -1,4 +1,4 @@
-/// `wallpaper-fetcher` command line: sends commands to the running app, or
+/// `stagehand` command line (also `wallpaper-fetcher`, its old name): sends commands to the running app, or
 /// does the work itself when the app isn't running.
 library;
 
@@ -20,7 +20,7 @@ final parser = ArgParser()
 String get usage {
   final width = CommandHandler.commands.keys.map((k) => k.length).reduce((a, b) => a > b ? a : b);
   return [
-    'Usage: wallpaper-fetcher <command> [options]',
+    'Usage: stagehand <command> [options]',
     '',
     'Commands:',
     for (final MapEntry(:key, :value) in CommandHandler.commands.entries) '  ${key.padRight(width)}  $value',
@@ -32,11 +32,11 @@ String get usage {
     'monitor unless set in the app) and favourite uses the main monitor.',
     '',
     'Examples:',
-    '  wallpaper-fetcher next',
-    '  wallpaper-fetcher previous --screen DP-2',
-    '  wallpaper-fetcher apply wallhaven/wallhaven_abc123.jpg --all',
-    '  wallpaper-fetcher engine "a lonely winter" --screen DP-2',
-    '  wallpaper-fetcher engine volume 30',
+    '  stagehand next',
+    '  stagehand previous --screen DP-2',
+    '  stagehand apply wallhaven/wallhaven_abc123.jpg --all',
+    '  stagehand engine "a lonely winter" --screen DP-2',
+    '  stagehand engine volume 30',
   ].join('\n');
 }
 
@@ -85,19 +85,19 @@ Future<int> runCli(
   var response = await send(request);
   if (response == null) {
     if (request.command == 'show' || request.command == 'quit') {
-      err.writeln("Wallpaper Fetcher isn't running.");
+      err.writeln("Stagehand isn't running.");
       return exitFailed;
     }
     try {
       response = await (await direct()).handle(request);
     } on CliException catch (e) {
       err.writeln(e.message);
-      await notify?.call('Wallpaper Fetcher', e.message);
+      await notify?.call('Stagehand', e.message);
       return exitFailed;
     }
     // The app notifies for itself; without it, do it here.
     if (notify != null && (!response.ok || request.command == 'favourite')) {
-      await notify(response.ok ? 'Wallpaper Fetcher' : "Couldn't ${request.command}", response.message);
+      await notify(response.ok ? 'Stagehand' : "Couldn't ${request.command}", response.message);
     }
   }
   (response.ok ? out : err).writeln(response.message);
@@ -117,7 +117,7 @@ class CliException implements Exception {
 Future<CommandHandler> openDirect({bool verbose = false}) async {
   final dbFile = File(AppPaths.database());
   if (!dbFile.existsSync()) {
-    throw CliException("Wallpaper Fetcher isn't set up yet. Open the app once and choose a library folder.");
+    throw CliException("Stagehand isn't set up yet. Open the app once and choose a library folder.");
   }
   setupLogging(directory: AppPaths.logs(), fileName: 'cli.log', echoToConsole: verbose);
   final db = AppDatabase(NativeDatabase(dbFile));

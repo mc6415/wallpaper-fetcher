@@ -34,7 +34,7 @@ static void my_application_activate(GApplication* application) {
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   gtk_window_set_default_size(window, 1400, 900);
 
-  gtk_window_set_title(window, "Wallpaper Fetcher");
+  gtk_window_set_title(window, "Stagehand");
 
   // The app draws its own title bar and rounded corners (WindowFrame in Dart),
   // which needs a window that can be see-through around them; window_manager
@@ -50,7 +50,7 @@ static void my_application_activate(GApplication* application) {
   // only asks KWin to leave a window undecorated when GTK decorates it
   // itself). The app hides this header bar at startup and shows its own.
   GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
-  gtk_header_bar_set_title(header_bar, "Wallpaper Fetcher");
+  gtk_header_bar_set_title(header_bar, "Stagehand");
   gtk_header_bar_set_show_close_button(header_bar, TRUE);
   gtk_widget_show(GTK_WIDGET(header_bar));
   gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));

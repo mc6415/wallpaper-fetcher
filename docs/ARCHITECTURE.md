@@ -3,7 +3,8 @@
 Approved in Phase 0 (2026-11-17). See `PROJECT_BRIEF.md` for the full requirements.
 
 ## Identity
-- App name: **Wallpaper Fetcher**
+- App name: **Stagehand** (Wallpaper Fetcher until 0.7; ids, data folders and package
+  names keep the old name, and `wallpaper-fetcher` still works as the command)
 - Android application ID / Linux application ID: `dev.mcoombes.wallpaperfetcher`
 
 ## Layout
@@ -33,7 +34,7 @@ wallpaper-fetcher/
 │   │   │   └── ipc/              # CLI <-> running tray app
 │   │   ├── test/fixtures/        # saved API responses
 │   │   └── tool/windows_smoke.dart  # drives the real Windows calls in CI
-│   ├── cli/                      # wallpaper-fetcher next|previous|favourite|apply|status (Phase 3)
+│   ├── cli/                      # stagehand next|previous|favourite|apply|status (Phase 3)
 │   └── app/                      # Flutter app
 │       ├── lib/features/         # browse/ library/ detail/ engine/ rotation/ settings/
 │       ├── lib/platform/         # tray, accent colour; android/ (setter, picked folders, rotation job)
@@ -41,7 +42,7 @@ wallpaper-fetcher/
 ├── renderer/                     # Rust: our own Wallpaper Engine scene renderer (docs/SCENE_RENDERER.md)
 │   └── crates/wescene/           # scene packages, .tex textures, scene JSON; `wescene survey`
 ├── packaging/linux/              # AppRun, desktop entry, build-appimage.sh
-├── packaging/windows/            # Inno Setup script, wallpaper-fetcher.cmd
+├── packaging/windows/            # Inno Setup script, stagehand.cmd and wallpaper-fetcher.cmd
 └── .github/workflows/build.yml   # tests + AppImage + APK + installer; releases on v* tags
 ```
 
@@ -99,13 +100,13 @@ desktop monitors and the Fold's screens use the same model.
     a Flatpak sandbox would need host access that defeats it. Built on Ubuntu 22.04 for an
     older glibc with appimagetool 1.9.1 (checksum pinned). One AppImage holds app and CLI:
     `AppRun` runs the CLI for any argument other than `--hidden`, or when started through a
-    link named `wallpaper-fetcher`. Start on login and the shortcut commands use `$APPIMAGE`
+    link named `stagehand` (or `wallpaper-fetcher`, the old name). Start on login and the shortcut commands use `$APPIMAGE`
     (the executable inside lives in a mount that changes every run).
   - **Inno Setup, not MSIX**: MSIX redirects a packaged app's AppData and HKCU writes into a
     private store, which the CLI (outside the package) couldn't see and which breaks the
     `Run` key; it also needs a trusted signing certificate. The installer is per user (no
-    admin), puts the CLI in `cli\bin` (optionally on PATH, with a `wallpaper-fetcher.cmd`
-    shim), quits a running copy before upgrading or uninstalling, and removes the PATH entry
+    admin), puts the CLI in `cli\bin` (optionally on PATH, with `stagehand.cmd` and
+    `wallpaper-fetcher.cmd` shims), quits a running copy before upgrading or uninstalling, and removes the PATH entry
     and `Run` value on uninstall. Not code-signed (SmartScreen warns).
   - Windows notifications: the Start menu shortcut carries the AppUserModelID
     `dev.mcoombes.wallpaperfetcher` (the runner sets the same id on the process), and toasts
@@ -139,7 +140,8 @@ desktop monitors and the Fold's screens use the same model.
     PowerShell 5.1 with the path in an environment variable rather than via WinRT FFI.
   - The CLI finds the app's data because `AppPaths` on Windows mirrors path_provider:
     `%APPDATA%\<CompanyName>\<ProductName>` from `windows/runner/Runner.rc`
-    (`dev.mcoombes` / `Wallpaper Fetcher`); keep them in step.
+    (`dev.mcoombes` / `Wallpaper Fetcher`); keep them in step. The product name stays
+    Wallpaper Fetcher after the rename, so the data folder doesn't move.
   - Command socket: Dart supports Unix sockets on Windows (10 1803+), so it's the same
     `IpcServer` as Linux, with the socket in the app's data folder.
   - Start on login: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; the runner

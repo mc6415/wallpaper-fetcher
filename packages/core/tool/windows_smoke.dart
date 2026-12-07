@@ -57,7 +57,7 @@ Future<void> main(List<String> args) async {
   }
   if (args.contains('--toast')) {
     // Only works once the installer has registered the app id.
-    final shown = await DesktopNotifier().notify('Wallpaper Fetcher', 'Notifications work (smoke test).');
+    final shown = await DesktopNotifier().notify('Stagehand', 'Notifications work (smoke test).');
     stdout.writeln(shown ? 'Toast shown.' : 'Toast NOT shown (see the log line above).');
     exit(shown ? 0 : 1);
   }

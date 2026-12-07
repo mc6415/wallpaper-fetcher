@@ -282,7 +282,7 @@ void main() {
       player.current = EngineSound(muted: true, volume: player.current.volume);
       expect((await run('engine', argument: 'Volume')).message.split('\n'), [
         'Wallpaper Engine volume: 30% (for the next item with sound; none is playing).',
-        'Muted: "wallpaper-fetcher engine unmute" turns it back on.',
+        'Muted: "stagehand engine unmute" turns it back on.',
       ]);
       expect((await run('engine', argument: 'unmute')).message, 'Wallpaper Engine sound on.');
       expect(player.current.muted, isFalse);

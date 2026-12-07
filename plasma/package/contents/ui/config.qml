@@ -11,7 +11,7 @@ ColumnLayout {
     QQC2.Label {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        text: "This wallpaper is chosen in Wallpaper Fetcher."
+        text: "This wallpaper is chosen in Stagehand."
     }
     QQC2.Label {
         Layout.fillWidth: true

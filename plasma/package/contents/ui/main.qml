@@ -1,4 +1,4 @@
-// The Wallpaper Fetcher wallpaper: a still image, with a video, web page or
+// The Stagehand wallpaper: a still image, with a video, web page or
 // Wallpaper Engine scene over it once that is playing.
 //
 // Each moving kind lives in its own file behind a Loader, so a missing Qt

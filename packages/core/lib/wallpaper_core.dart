@@ -1,4 +1,4 @@
-/// Wallpaper Fetcher's core: sources, the library, and wallpaper setters.
+/// Stagehand's core: sources, the library, and wallpaper setters.
 /// Plain Dart, shared by the Flutter app and the command line.
 library;
 

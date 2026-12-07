@@ -96,7 +96,7 @@ const ASSETS: &str = "common/wallpaper_engine/assets";
 /// The `assets` folder of an installed Wallpaper Engine: one installed
 /// through Steam (in any library of the usual Steam folders, native or
 /// Flatpak, as their `libraryfolders.vdf` list them), else the one
-/// Wallpaper Fetcher installed with SteamCMD in its data folder. `data` is
+/// Stagehand installed with SteamCMD in its data folder. `data` is
 /// `$XDG_DATA_HOME`, or `~/.local/share`.
 pub fn installed_assets_dir(home: &Path, data: &Path) -> Option<PathBuf> {
     let steams = [

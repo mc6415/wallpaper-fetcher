@@ -300,7 +300,8 @@ String shortcutCommand([Map<String, String>? environment, bool? windows]) {
   final dirs = onWindows
       ? (env['PATH'] ?? '').split(';')
       : [...(env['PATH'] ?? '').split(':'), p.join(env['HOME'] ?? '', '.local', 'bin')];
-  final names = onWindows ? const ['wallpaper-fetcher.exe', 'wallpaper_fetcher.exe'] : const ['wallpaper-fetcher'];
+  // On Linux, wallpaper-fetcher is the old name, which still works.
+  final names = onWindows ? const ['wallpaper_fetcher.exe'] : const ['stagehand', 'wallpaper-fetcher'];
   String quoted(String path) => path.contains(' ') ? '"$path"' : path;
   for (final dir in dirs.where((d) => d.isNotEmpty)) {
     for (final name in names) {
@@ -310,16 +311,16 @@ String shortcutCommand([Map<String, String>? environment, bool? windows]) {
   }
   // Run from an AppImage, the AppImage itself takes the commands.
   if (!onWindows && (env['APPIMAGE'] ?? '').isNotEmpty) return quoted(env['APPIMAGE']!);
-  return onWindows ? 'wallpaper-fetcher.exe' : 'wallpaper-fetcher';
+  return 'stagehand';
 }
 
-/// Makes `~/.local/bin/wallpaper-fetcher` a link to the running AppImage,
+/// Makes `~/.local/bin/stagehand` a link to the running AppImage,
 /// which starts the command line when called by that name.
 Future<String> installAppImageCommand([Map<String, String>? environment]) async {
   final env = environment ?? Platform.environment;
   final appImage = env['APPIMAGE'];
   if (appImage == null || appImage.isEmpty) throw StateError('Not running from an AppImage.');
-  final link = Link(p.join(env['HOME'] ?? '.', '.local', 'bin', 'wallpaper-fetcher'));
+  final link = Link(p.join(env['HOME'] ?? '.', '.local', 'bin', 'stagehand'));
   await link.parent.create(recursive: true);
   if (await link.exists()) await link.delete();
   await link.create(appImage);
@@ -354,7 +355,7 @@ class _ShortcutsCardState extends State<_ShortcutsCard> {
       ('$cli next', 'Next wallpaper on every rotation screen'),
       ('$cli previous', 'Back to the previous one'),
       ('$cli favourite', "Favourite what's on the main monitor"),
-      ('$cli next --screen ${windows ? 'DISPLAY2' : 'DP-2'}', 'Just one screen (ids from "wallpaper-fetcher screens")'),
+      ('$cli next --screen ${windows ? 'DISPLAY2' : 'DP-2'}', 'Just one screen (ids from "stagehand screens")'),
     ];
     return Card.outlined(
       margin: const EdgeInsets.fromLTRB(16, 24, 16, 0),
@@ -382,15 +383,15 @@ class _ShortcutsCardState extends State<_ShortcutsCard> {
                         'whether or not this app is open, and show a notification if something goes wrong.',
             ),
             const SizedBox(height: 8),
-            if (cli == 'wallpaper-fetcher' || cli == 'wallpaper-fetcher.exe')
+            if (cli == 'stagehand')
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  "The wallpaper-fetcher command isn't installed yet; see the README.",
+                  "The stagehand command isn't installed yet; see the README.",
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
               ),
-            if (fromAppImage && !File(p.join(Platform.environment['HOME'] ?? '', '.local', 'bin', 'wallpaper-fetcher')).existsSync())
+            if (fromAppImage && !File(p.join(Platform.environment['HOME'] ?? '', '.local', 'bin', 'stagehand')).existsSync())
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Wrap(
@@ -401,7 +402,7 @@ class _ShortcutsCardState extends State<_ShortcutsCard> {
                     OutlinedButton.icon(
                       onPressed: _install,
                       icon: const Icon(Icons.terminal, size: 18),
-                      label: const Text('Add wallpaper-fetcher to ~/.local/bin'),
+                      label: const Text('Add stagehand to ~/.local/bin'),
                     ),
                   ],
                 ),

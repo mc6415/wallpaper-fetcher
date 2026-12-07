@@ -59,7 +59,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   children: [
                     Icon(Icons.wallpaper, size: 48, color: theme.colorScheme.primary),
                     const SizedBox(height: 16),
-                    Text('Welcome to Wallpaper Fetcher', style: theme.textTheme.headlineSmall),
+                    Text('Welcome to Stagehand', style: theme.textTheme.headlineSmall),
                     const SizedBox(height: 12),
                     Text(
                       phone

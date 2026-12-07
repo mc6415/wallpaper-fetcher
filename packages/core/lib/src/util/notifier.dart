@@ -51,7 +51,7 @@ $toast.Tag = 'wallpaper-fetcher'
         'org.freedesktop.Notifications',
         'Notify',
         [
-          const DBusString('Wallpaper Fetcher'),
+          const DBusString('Stagehand'),
           DBusUint32(_lastId),
           DBusString(icon),
           DBusString(summary),

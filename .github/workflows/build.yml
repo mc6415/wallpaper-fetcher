@@ -109,7 +109,7 @@ jobs:
       - name: Start the AppImage and drive it with its own command line
         env:
           APPIMAGE_EXTRACT_AND_RUN: '1'
-          APP: build/dist/Wallpaper_Fetcher-${{ needs.version.outputs.version }}-x86_64.AppImage
+          APP: build/dist/Stagehand-${{ needs.version.outputs.version }}-x86_64.AppImage
         run: |
           cat > drive.sh <<'SCRIPT'
           set -u
@@ -169,7 +169,7 @@ jobs:
           flutter build apk --release
           rm -f "$keystore"
           mkdir -p ../../build/dist
-          cp build/app/outputs/flutter-apk/app-release.apk "../../build/dist/Wallpaper_Fetcher-$VERSION.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "../../build/dist/Stagehand-$VERSION.apk"
 
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -226,11 +226,11 @@ jobs:
 
       - name: Install, start, drive from the command line, notify, uninstall
         run: |
-          $setup = "build\dist\Wallpaper_Fetcher-$env:VERSION-Setup.exe"
+          $setup = "build\dist\Stagehand-$env:VERSION-Setup.exe"
           Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS=addtopath' -Wait
-          $dir = Join-Path $env:LOCALAPPDATA 'Programs\Wallpaper Fetcher'
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\Stagehand'
           $cli = Join-Path $dir 'cli\bin\wallpaper_fetcher.exe'
-          foreach ($f in @("$dir\wallpaper_fetcher.exe", $cli, "$dir\cli\bin\wallpaper-fetcher.cmd", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Wallpaper Fetcher.lnk")) {
+          foreach ($f in @("$dir\wallpaper_fetcher.exe", $cli, "$dir\cli\bin\stagehand.cmd", "$dir\cli\bin\wallpaper-fetcher.cmd", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Stagehand.lnk")) {
             if (-not (Test-Path $f)) { throw "Missing after install: $f" }
           }
           $path = (Get-ItemProperty 'HKCU:\Environment').Path
@@ -284,14 +284,14 @@ jobs:
       - name: Publish the release
         run: |
           {
-            echo "Wallpaper Fetcher $VERSION."
+            echo "Stagehand $VERSION."
             echo
             echo '| File | For |'
             echo '|---|---|'
-            echo "| \`Wallpaper_Fetcher-$VERSION-x86_64.AppImage\` | Linux (x86-64): make it executable and run it. It's also the command line: \`./Wallpaper_Fetcher-$VERSION-x86_64.AppImage next\`. |"
-            echo "| \`Wallpaper_Fetcher-$VERSION-Setup.exe\` | Windows 10 (1803+) and 11: installs for you only, no administrator needed. Not code-signed, so SmartScreen asks first. |"
-            echo "| \`Wallpaper_Fetcher-$VERSION.apk\` | Android 8+: allow installing from your browser or file manager when asked. |"
+            echo "| \`Stagehand-$VERSION-x86_64.AppImage\` | Linux (x86-64): make it executable and run it. It's also the command line: \`./Stagehand-$VERSION-x86_64.AppImage next\`. |"
+            echo "| \`Stagehand-$VERSION-Setup.exe\` | Windows 10 (1803+) and 11: installs for you only, no administrator needed. Not code-signed, so SmartScreen asks first. |"
+            echo "| \`Stagehand-$VERSION.apk\` | Android 8+: allow installing from your browser or file manager when asked. |"
             echo
             echo 'See the README for setup, API keys and what works on each desktop.'
           } > notes.md
-          gh release create "v$VERSION" dist/* --title "Wallpaper Fetcher $VERSION" --notes-file notes.md --verify-tag
+          gh release create "v$VERSION" dist/* --title "Stagehand $VERSION" --notes-file notes.md --verify-tag

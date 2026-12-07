@@ -142,7 +142,7 @@ class DesktopIntegration {
         _toldAboutTray = true;
         unawaited(_notifier.notify(
           'Still running in the tray',
-          'Wallpaper Fetcher keeps your wallpaper rotating. Choose Quit from its tray menu to stop it.',
+          'Stagehand keeps your wallpaper rotating. Choose Quit from its tray menu to stop it.',
         ));
       }
     } else {
@@ -154,7 +154,7 @@ class DesktopIntegration {
   Future<CommandResponse> _handleCommand(CommandRequest request) async {
     final response = await _commands.handle(request);
     if (request.notify && (!response.ok || request.command == 'favourite')) {
-      await _notifier.notify(response.ok ? 'Wallpaper Fetcher' : "Couldn't ${request.command}", response.message);
+      await _notifier.notify(response.ok ? 'Stagehand' : "Couldn't ${request.command}", response.message);
     }
     return response;
   }
@@ -179,7 +179,7 @@ class DesktopIntegration {
     if (icon == null || _quitting) return;
     final state = services.rotation.state;
     icon.setTooltip([
-      'Wallpaper Fetcher',
+      'Stagehand',
       if (!state.config.enabled)
         'Automatic changes off'
       else if (state.paused)
@@ -230,7 +230,7 @@ class DesktopIntegration {
     });
     menu.addItem(pause);
     menu.addSeparator();
-    item('Open Wallpaper Fetcher', show);
+    item('Open Stagehand', show);
     item('Quit', quit);
     icon.setContextMenu(menu);
   }

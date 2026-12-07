@@ -2,7 +2,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.SET_WALLPAPER"/>
     <application
-        android:label="Wallpaper Fetcher"
+        android:label="Stagehand"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

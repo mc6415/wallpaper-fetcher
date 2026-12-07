@@ -26,7 +26,7 @@ class WallpaperFetcherApp extends ConsumerWidget {
           };
 
     return MaterialApp.router(
-      title: 'Wallpaper Fetcher',
+      title: 'Stagehand',
       debugShowCheckedModeBanner: false,
       theme: themeFor(seed, Brightness.light),
       darkTheme: themeFor(seed, Brightness.dark),

@@ -110,7 +110,7 @@ final class Sidecar {
 
   Map<String, Object?> toJson() => {
     'formatVersion': formatVersion,
-    'createdBy': 'Wallpaper Fetcher',
+    'createdBy': 'Stagehand',
     'source': source,
     'sourceId': sourceId,
     'pageUrl': pageUrl,

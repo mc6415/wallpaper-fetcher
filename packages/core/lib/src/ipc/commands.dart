@@ -84,11 +84,11 @@ class CommandHandler {
         await rotation.setPaused(false);
         return const CommandResponse(true, 'Rotation resumed.');
       case 'show':
-        if (onShow == null) return const CommandResponse.error("Wallpaper Fetcher isn't running.");
+        if (onShow == null) return const CommandResponse.error("Stagehand isn't running.");
         await onShow!();
         return const CommandResponse(true, 'Shown.');
       case 'quit':
-        if (onQuit == null) return const CommandResponse.error("Wallpaper Fetcher isn't running.");
+        if (onQuit == null) return const CommandResponse.error("Stagehand isn't running.");
         await onQuit!();
         return const CommandResponse(true, 'Quitting.');
       default:
@@ -123,7 +123,7 @@ class CommandHandler {
       final stored = p.posix.joinAll(p.split(relative));
       item = (await library.items()).where((i) => i.relativePath == stored).firstOrNull;
     }
-    if (item == null) return CommandResponse.error('No library image matches "$what". Try "wallpaper-fetcher status" or the app.');
+    if (item == null) return CommandResponse.error('No library image matches "$what". Try "stagehand status" or the app.');
     final targets = await rotation.resolveTargets(targetIds);
     if (targets.isEmpty) return const CommandResponse.error('No matching screens.');
     await rotation.applier.applyMany({for (final t in targets) t: item}, fit: rotation.config.fit);
@@ -136,7 +136,7 @@ class CommandHandler {
     final player = rotation.applier.engine;
     if (player == null) {
       return const CommandResponse.error(
-        'Wallpaper Engine items play through Waywallen, which Wallpaper Fetcher supports on KDE Plasma only so far.',
+        'Stagehand plays Wallpaper Engine items on KDE Plasma only so far.',
       );
     }
     final availability = await player.availability();
@@ -160,7 +160,7 @@ class CommandHandler {
     if (matches.isEmpty) matches = [for (final w in items) if (w.name.toLowerCase() == lower) w];
     if (matches.isEmpty) matches = [for (final w in items) if (w.name.toLowerCase().contains(lower)) w];
     if (matches.isEmpty) {
-      return CommandResponse.error('No Wallpaper Engine item matches "$query". Run "wallpaper-fetcher engine" for the list.');
+      return CommandResponse.error('No Wallpaper Engine item matches "$query". Run "stagehand engine" for the list.');
     }
     if (matches.length > 1) {
       return CommandResponse.error([
@@ -201,7 +201,7 @@ class CommandHandler {
     return CommandResponse(true, [
       'Wallpaper Engine volume: ${sound.volume == null ? 'unknown' : '${sound.volume}%'}'
           '${sound.playing ? '' : ' (for the next item with sound; none is playing)'}.',
-      if (sound.muted) 'Muted: "wallpaper-fetcher engine unmute" turns it back on.',
+      if (sound.muted) 'Muted: "stagehand engine unmute" turns it back on.',
     ].join('\n'));
   }
 
@@ -251,7 +251,7 @@ class CommandHandler {
   static String _describe(NowShowing? showing) => switch (showing) {
     NowShowing(item: final item?) => item.displayName,
     NowShowing(engine: final item?) => '${item.name} (Wallpaper Engine)',
-    _ => '(not set by Wallpaper Fetcher)',
+    _ => '(not set by Stagehand)',
   };
 
   static String _duration(Duration d) => d.inMinutes % (24 * 60) == 0

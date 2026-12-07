@@ -1,6 +1,6 @@
 # Our own Wallpaper Engine renderer
 
-Wallpaper Fetcher plays Wallpaper Engine items through [Waywallen](https://github.com/waywallen/waywallen)
+Stagehand plays Wallpaper Engine items through [Waywallen](https://github.com/waywallen/waywallen)
 today. That needs a second app, its Plasma plugin and its open-wallpaper-engine add-on.
 The goal is for the AppImage to do it all: install, choose and play every kind of item.
 Waywallen stays as the backend until ours plays a scene as well as it does, and then it
@@ -79,7 +79,7 @@ requirement, as it is now.
 ## Architecture
 
 ```
-Wallpaper Fetcher (Flutter) ──commands──▶ wallpaper-fetcher-renderer (Rust, in the AppImage)
+Stagehand (Flutter) ──commands──▶ wallpaper-fetcher-renderer (Rust, in the AppImage)
         │                                      │ one process per desktop session
         │ installs and configures              │ renders each screen's scene with OpenGL
         ▼                                      │ into dmabuf-backed textures

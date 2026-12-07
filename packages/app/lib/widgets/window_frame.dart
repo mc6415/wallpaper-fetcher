@@ -123,7 +123,7 @@ class _TitleBar extends StatelessWidget {
                     children: [
                       Image.asset('assets/app_icon.png', width: 18, height: 18),
                       const SizedBox(width: 10),
-                      Text('Wallpaper Fetcher', style: theme.textTheme.titleSmall?.copyWith(color: ink)),
+                      Text('Stagehand', style: theme.textTheme.titleSmall?.copyWith(color: ink)),
                     ],
                   ),
                 ),
