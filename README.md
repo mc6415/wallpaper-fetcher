@@ -214,6 +214,29 @@ Sound: the Engine tab's bar has a mute button and a volume slider for all Wallpa
 items, and an item's panel can switch its own sound off (scenes and videos). Sound starts
 muted, as in Wallpaper Engine, and the level carries over to the next item.
 
+#### Compared with Waywallen
+
+[Waywallen](https://github.com/waywallen/waywallen) is a wallpaper manager for many Linux
+desktops. It plays Wallpaper Engine items through a separate add-on,
+[open-wallpaper-engine](https://github.com/waywallen/open-wallpaper-engine). Wallpaper Fetcher
+used it for Wallpaper Engine items before it had its own player. The two compare like this:
+
+| | Wallpaper Fetcher's own player | Waywallen |
+|---|---|---|
+| Desktops | KDE Plasma 6 only | KDE Plasma, GNOME, Hyprland, Niri, Wayfire, COSMIC, Sway |
+| Setup on Plasma | Nothing extra: the AppImage carries the plugin and renderer and installs them the first time something plays | Waywallen itself, its Plasma plugin, the open-wallpaper-engine add-on (a ZIP from GitHub, added in Waywallen's Plugins page), and your Steam folder added as a library |
+| Scenes | Its own OpenGL renderer. It passes its own check on all 80 scenes it was tested against, and an item's panel says when a scene may look different | open-wallpaper-engine's Vulkan renderer |
+| Videos and web wallpapers | Played in the Plasma plugin, with Qt Multimedia and Qt WebEngine | Waywallen's video renderer, and the add-on's Chromium-based web host |
+| Workshop items | Searched and downloaded in the app through SteamCMD, with no Steam client needed (your account must own Wallpaper Engine) | Read from your Steam library, so they're downloaded through Steam with Wallpaper Engine installed |
+| Sound | Volume and mute for all items, sound off per item, and scenes that react to music | A global mute and sound off per item, but no volume of its own (Wallpaper Fetcher sets the level through the desktop's mixer) |
+| What's playing | Known for each screen | Not reported (Wallpaper Fetcher goes by its own history) |
+| Beyond Wallpaper Engine | Image wallpapers from many sources, with rotation and history, on Linux, Windows and Android | Its own library and UI, with images, videos, 3D models, and sources such as Wallhaven and Pixiv |
+
+On KDE Plasma, the built-in player is the all-in-one choice: install the AppImage and Wallpaper
+Engine items play. Waywallen makes sense on other desktops, or when you want it for the odd
+scene our renderer doesn't draw faithfully yet. With both installed, Wallpaper Fetcher hands
+those scenes to it automatically.
+
 #### Downloading from the Steam Workshop
 
 The Engine tab's **Steam Workshop** button searches the Workshop and downloads items, so
