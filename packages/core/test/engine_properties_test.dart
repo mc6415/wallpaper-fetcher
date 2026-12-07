@@ -1,3 +1,7 @@
+// Wallpaper Engine items play on Linux only (KDE Plasma so far), so these don't run elsewhere.
+@TestOn('linux')
+library;
+
 import 'package:test/test.dart';
 import 'package:wallpaper_core/wallpaper_core.dart';
 
