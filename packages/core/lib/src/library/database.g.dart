@@ -1466,6 +1466,15 @@ class $ApplyHistoryTable extends ApplyHistory
         requiredDuringInsert: false,
       ).withConverter<FitMode?>($ApplyHistoryTable.$converterfitn);
   @override
+  late final GeneratedColumnWithTypeConverter<EngineRef?, String> engine =
+      GeneratedColumn<String>(
+        'engine',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<EngineRef?>($ApplyHistoryTable.$converterenginen);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     wallpaperId,
@@ -1473,6 +1482,7 @@ class $ApplyHistoryTable extends ApplyHistory
     target,
     viaHistory,
     fit,
+    engine,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1555,6 +1565,12 @@ class $ApplyHistoryTable extends ApplyHistory
           data['${effectivePrefix}fit'],
         ),
       ),
+      engine: $ApplyHistoryTable.$converterenginen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}engine'],
+        ),
+      ),
     );
   }
 
@@ -1567,6 +1583,10 @@ class $ApplyHistoryTable extends ApplyHistory
       const EnumNameConverter<FitMode>(FitMode.values);
   static JsonTypeConverter2<FitMode?, String?, String?> $converterfitn =
       JsonTypeConverter2.asNullable($converterfit);
+  static TypeConverter<EngineRef, String> $converterengine =
+      const EngineRefConverter();
+  static TypeConverter<EngineRef?, String?> $converterenginen =
+      NullAwareTypeConverter.wrap($converterengine);
 }
 
 class ApplyHistoryData extends DataClass
@@ -1582,6 +1602,10 @@ class ApplyHistoryData extends DataClass
   /// become new history positions themselves.
   final bool viaHistory;
   final FitMode? fit;
+
+  /// A Wallpaper Engine item, when that's what was put on (then
+  /// [wallpaperId] is null).
+  final EngineRef? engine;
   const ApplyHistoryData({
     required this.id,
     this.wallpaperId,
@@ -1589,6 +1613,7 @@ class ApplyHistoryData extends DataClass
     required this.target,
     required this.viaHistory,
     this.fit,
+    this.engine,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1605,6 +1630,11 @@ class ApplyHistoryData extends DataClass
         $ApplyHistoryTable.$converterfitn.toSql(fit),
       );
     }
+    if (!nullToAbsent || engine != null) {
+      map['engine'] = Variable<String>(
+        $ApplyHistoryTable.$converterenginen.toSql(engine),
+      );
+    }
     return map;
   }
 
@@ -1618,6 +1648,9 @@ class ApplyHistoryData extends DataClass
       target: Value(target),
       viaHistory: Value(viaHistory),
       fit: fit == null && nullToAbsent ? const Value.absent() : Value(fit),
+      engine: engine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(engine),
     );
   }
 
@@ -1635,6 +1668,7 @@ class ApplyHistoryData extends DataClass
       fit: $ApplyHistoryTable.$converterfitn.fromJson(
         serializer.fromJson<String?>(json['fit']),
       ),
+      engine: serializer.fromJson<EngineRef?>(json['engine']),
     );
   }
   @override
@@ -1649,6 +1683,7 @@ class ApplyHistoryData extends DataClass
       'fit': serializer.toJson<String?>(
         $ApplyHistoryTable.$converterfitn.toJson(fit),
       ),
+      'engine': serializer.toJson<EngineRef?>(engine),
     };
   }
 
@@ -1659,6 +1694,7 @@ class ApplyHistoryData extends DataClass
     String? target,
     bool? viaHistory,
     Value<FitMode?> fit = const Value.absent(),
+    Value<EngineRef?> engine = const Value.absent(),
   }) => ApplyHistoryData(
     id: id ?? this.id,
     wallpaperId: wallpaperId.present ? wallpaperId.value : this.wallpaperId,
@@ -1666,6 +1702,7 @@ class ApplyHistoryData extends DataClass
     target: target ?? this.target,
     viaHistory: viaHistory ?? this.viaHistory,
     fit: fit.present ? fit.value : this.fit,
+    engine: engine.present ? engine.value : this.engine,
   );
   ApplyHistoryData copyWithCompanion(ApplyHistoryCompanion data) {
     return ApplyHistoryData(
@@ -1679,6 +1716,7 @@ class ApplyHistoryData extends DataClass
           ? data.viaHistory.value
           : this.viaHistory,
       fit: data.fit.present ? data.fit.value : this.fit,
+      engine: data.engine.present ? data.engine.value : this.engine,
     );
   }
 
@@ -1690,14 +1728,15 @@ class ApplyHistoryData extends DataClass
           ..write('appliedAt: $appliedAt, ')
           ..write('target: $target, ')
           ..write('viaHistory: $viaHistory, ')
-          ..write('fit: $fit')
+          ..write('fit: $fit, ')
+          ..write('engine: $engine')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, wallpaperId, appliedAt, target, viaHistory, fit);
+      Object.hash(id, wallpaperId, appliedAt, target, viaHistory, fit, engine);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1707,7 +1746,8 @@ class ApplyHistoryData extends DataClass
           other.appliedAt == this.appliedAt &&
           other.target == this.target &&
           other.viaHistory == this.viaHistory &&
-          other.fit == this.fit);
+          other.fit == this.fit &&
+          other.engine == this.engine);
 }
 
 class ApplyHistoryCompanion extends UpdateCompanion<ApplyHistoryData> {
@@ -1717,6 +1757,7 @@ class ApplyHistoryCompanion extends UpdateCompanion<ApplyHistoryData> {
   final Value<String> target;
   final Value<bool> viaHistory;
   final Value<FitMode?> fit;
+  final Value<EngineRef?> engine;
   const ApplyHistoryCompanion({
     this.id = const Value.absent(),
     this.wallpaperId = const Value.absent(),
@@ -1724,6 +1765,7 @@ class ApplyHistoryCompanion extends UpdateCompanion<ApplyHistoryData> {
     this.target = const Value.absent(),
     this.viaHistory = const Value.absent(),
     this.fit = const Value.absent(),
+    this.engine = const Value.absent(),
   });
   ApplyHistoryCompanion.insert({
     this.id = const Value.absent(),
@@ -1732,6 +1774,7 @@ class ApplyHistoryCompanion extends UpdateCompanion<ApplyHistoryData> {
     required String target,
     this.viaHistory = const Value.absent(),
     this.fit = const Value.absent(),
+    this.engine = const Value.absent(),
   }) : appliedAt = Value(appliedAt),
        target = Value(target);
   static Insertable<ApplyHistoryData> custom({
@@ -1741,6 +1784,7 @@ class ApplyHistoryCompanion extends UpdateCompanion<ApplyHistoryData> {
     Expression<String>? target,
     Expression<bool>? viaHistory,
     Expression<String>? fit,
+    Expression<String>? engine,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1749,6 +1793,7 @@ class ApplyHistoryCompanion extends UpdateCompanion<ApplyHistoryData> {
       if (target != null) 'target': target,
       if (viaHistory != null) 'via_history': viaHistory,
       if (fit != null) 'fit': fit,
+      if (engine != null) 'engine': engine,
     });
   }
 
@@ -1759,6 +1804,7 @@ class ApplyHistoryCompanion extends UpdateCompanion<ApplyHistoryData> {
     Value<String>? target,
     Value<bool>? viaHistory,
     Value<FitMode?>? fit,
+    Value<EngineRef?>? engine,
   }) {
     return ApplyHistoryCompanion(
       id: id ?? this.id,
@@ -1767,6 +1813,7 @@ class ApplyHistoryCompanion extends UpdateCompanion<ApplyHistoryData> {
       target: target ?? this.target,
       viaHistory: viaHistory ?? this.viaHistory,
       fit: fit ?? this.fit,
+      engine: engine ?? this.engine,
     );
   }
 
@@ -1793,6 +1840,11 @@ class ApplyHistoryCompanion extends UpdateCompanion<ApplyHistoryData> {
         $ApplyHistoryTable.$converterfitn.toSql(fit.value),
       );
     }
+    if (engine.present) {
+      map['engine'] = Variable<String>(
+        $ApplyHistoryTable.$converterenginen.toSql(engine.value),
+      );
+    }
     return map;
   }
 
@@ -1804,7 +1856,8 @@ class ApplyHistoryCompanion extends UpdateCompanion<ApplyHistoryData> {
           ..write('appliedAt: $appliedAt, ')
           ..write('target: $target, ')
           ..write('viaHistory: $viaHistory, ')
-          ..write('fit: $fit')
+          ..write('fit: $fit, ')
+          ..write('engine: $engine')
           ..write(')'))
         .toString();
   }
@@ -2759,6 +2812,7 @@ typedef $$ApplyHistoryTableCreateCompanionBuilder =
       required String target,
       Value<bool> viaHistory,
       Value<FitMode?> fit,
+      Value<EngineRef?> engine,
     });
 typedef $$ApplyHistoryTableUpdateCompanionBuilder =
     ApplyHistoryCompanion Function({
@@ -2768,6 +2822,7 @@ typedef $$ApplyHistoryTableUpdateCompanionBuilder =
       Value<String> target,
       Value<bool> viaHistory,
       Value<FitMode?> fit,
+      Value<EngineRef?> engine,
     });
 
 final class $$ApplyHistoryTableReferences
@@ -2825,6 +2880,12 @@ class $$ApplyHistoryTableFilterComposer
   ColumnWithTypeConverterFilters<FitMode?, FitMode, String> get fit =>
       $composableBuilder(
         column: $table.fit,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<EngineRef?, EngineRef, String> get engine =>
+      $composableBuilder(
+        column: $table.engine,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
@@ -2886,6 +2947,11 @@ class $$ApplyHistoryTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get engine => $composableBuilder(
+    column: $table.engine,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$WallpapersTableOrderingComposer get wallpaperId {
     final $$WallpapersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2935,6 +3001,9 @@ class $$ApplyHistoryTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<FitMode?, String> get fit =>
       $composableBuilder(column: $table.fit, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<EngineRef?, String> get engine =>
+      $composableBuilder(column: $table.engine, builder: (column) => column);
 
   $$WallpapersTableAnnotationComposer get wallpaperId {
     final $$WallpapersTableAnnotationComposer composer = $composerBuilder(
@@ -2994,6 +3063,7 @@ class $$ApplyHistoryTableTableManager
                 Value<String> target = const Value.absent(),
                 Value<bool> viaHistory = const Value.absent(),
                 Value<FitMode?> fit = const Value.absent(),
+                Value<EngineRef?> engine = const Value.absent(),
               }) => ApplyHistoryCompanion(
                 id: id,
                 wallpaperId: wallpaperId,
@@ -3001,6 +3071,7 @@ class $$ApplyHistoryTableTableManager
                 target: target,
                 viaHistory: viaHistory,
                 fit: fit,
+                engine: engine,
               ),
           createCompanionCallback:
               ({
@@ -3010,6 +3081,7 @@ class $$ApplyHistoryTableTableManager
                 required String target,
                 Value<bool> viaHistory = const Value.absent(),
                 Value<FitMode?> fit = const Value.absent(),
+                Value<EngineRef?> engine = const Value.absent(),
               }) => ApplyHistoryCompanion.insert(
                 id: id,
                 wallpaperId: wallpaperId,
@@ -3017,6 +3089,7 @@ class $$ApplyHistoryTableTableManager
                 target: target,
                 viaHistory: viaHistory,
                 fit: fit,
+                engine: engine,
               ),
           withReferenceMapper: (p0) => p0
               .map(

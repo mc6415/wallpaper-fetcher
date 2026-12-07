@@ -121,7 +121,15 @@ class DesktopIntegration {
     await _ipc?.close();
     _tray?.dispose();
     _tray = null;
-    await services.db.close();
+    // SteamCMD would otherwise outlive the app, signed in or downloading.
+    services.workshopDownloads?.close();
+    // Drift's close waits until every query stream's listeners have taken
+    // their "done", and a listener Riverpod has paused (a tab not on screen)
+    // never does. Everything is committed already, so don't wait long.
+    await services.db.close().timeout(
+      const Duration(seconds: 2),
+      onTimeout: () => _log.info('Database still closing after 2 s (a paused listener); quitting anyway'),
+    );
     exit(0);
   }
 

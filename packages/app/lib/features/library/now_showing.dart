@@ -5,6 +5,9 @@ import 'package:wallpaper_core/wallpaper_core.dart';
 
 import '../../providers.dart';
 import '../../widgets/common.dart';
+import '../browse/remote_tile.dart' show TileBadge;
+import '../engine/engine_preview.dart';
+import '../engine/engine_sheet.dart';
 import 'library_thumbnail.dart';
 
 /// One card per screen showing what it has now, with Previous / Next.
@@ -64,23 +67,49 @@ class _ScreenCardState extends ConsumerState<_ScreenCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final item = widget.showing.item;
+    final engine = widget.showing.engine;
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: item == null ? null : () => context.go('/library/${item.id}'),
+        onTap: switch ((item, engine)) {
+          (final item?, _) => () => context.go('/library/${item.id}'),
+          (_, final engine?) => () => showEngineSheet(context, engine),
+          _ => null,
+        },
         child: SizedBox(
           width: 320,
           child: Row(
             children: [
               SizedBox(
                 width: 144,
-                child: item == null
-                    ? ColoredBox(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        child: const Icon(Icons.hide_image_outlined),
-                      )
-                    : LibraryThumbnail(item: item),
+                child: switch ((item, engine)) {
+                  (final item?, _) => LibraryThumbnail(item: item),
+                  (_, final engine?) => Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      EnginePreview(path: engine.preview, type: engine.type, decodeWidth: 288),
+                      // Which player draws it, as the screen's Plasma plugin says.
+                      if (ref.watch(engineScreenRenderersProvider).value?[widget.target.id] case final r?)
+                        Positioned(
+                          left: 6,
+                          bottom: 6,
+                          right: 6,
+                          child: Tooltip(
+                            message: r == EngineRenderer.builtin ? 'Playing through the built-in player' : 'Playing through Waywallen',
+                            child: TileBadge(
+                              text: r == EngineRenderer.builtin ? 'Built-in' : 'Waywallen',
+                              icon: r == EngineRenderer.builtin ? Icons.memory : Icons.swap_horiz,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  _ => ColoredBox(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    child: const Icon(Icons.hide_image_outlined),
+                  ),
+                },
               ),
               Expanded(
                 child: Padding(
@@ -91,7 +120,13 @@ class _ScreenCardState extends ConsumerState<_ScreenCard> {
                       Text(widget.target.label, style: theme.textTheme.labelLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
                       if (widget.showing.appliedAt case final at?)
                         Text(
-                          item == null ? 'Image deleted' : 'Set ${formatRelative(at)}',
+                          switch ((item, engine)) {
+                            (_?, _) => 'Set ${formatRelative(at)}',
+                            (_, final engine?) => '${engine.name} · ${formatRelative(at)}',
+                            _ => 'Image deleted',
+                          },
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
                       const Spacer(),

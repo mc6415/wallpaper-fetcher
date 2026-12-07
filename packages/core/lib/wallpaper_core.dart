@@ -2,6 +2,19 @@
 /// Plain Dart, shared by the Flutter app and the command line.
 library;
 
+export 'src/engine/auto_player.dart';
+export 'src/engine/builtin_player.dart';
+export 'src/engine/engine_library.dart';
+export 'src/engine/engine_player.dart';
+export 'src/engine/engine_properties.dart';
+export 'src/engine/engine_still.dart';
+export 'src/engine/engine_wallpaper.dart';
+export 'src/engine/scene_support.dart';
+export 'src/engine/steamcmd.dart';
+export 'src/engine/renderer_audio.dart';
+export 'src/engine/waywallen_client.dart';
+export 'src/engine/workshop_browser.dart';
+export 'src/engine/workshop_downloads.dart';
 export 'src/ipc/commands.dart';
 export 'src/ipc/ipc.dart';
 export 'src/library/database.dart' show AppDatabase, ApplyHistoryData, LibraryItem;

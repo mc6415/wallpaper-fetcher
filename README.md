@@ -58,6 +58,10 @@ Download from the repository's **Releases** page:
 6. **Rotation**: switch on automatic changes, pick how often (15 minutes to daily) and
    from what (whole library, favourites, a tag, a source, or today's Bing / Wikimedia
    picture), shuffled or in order, and which screens. Each screen gets a different image.
+7. **Engine** (KDE Plasma only): play animated Wallpaper Engine scenes, videos and web
+   wallpapers from your Steam library on any monitor, through
+   [Waywallen](https://github.com/waywallen/waywallen). See
+   [Wallpaper Engine](#wallpaper-engine) below for the one-off setup.
 
 ### Tray and start on login
 
@@ -76,6 +80,11 @@ wallpaper-fetcher favourite                # favourite what's on the main monito
 wallpaper-fetcher status                   # what's on each screen, and the schedule
 wallpaper-fetcher screens                  # screen ids for --screen
 wallpaper-fetcher apply wallhaven/wallhaven_abc.jpg --all
+wallpaper-fetcher engine                   # list Wallpaper Engine items
+wallpaper-fetcher engine 1851524277 --screen DP-2   # play one (Workshop id or name)
+wallpaper-fetcher engine volume 30         # Wallpaper Engine volume (0-100)
+wallpaper-fetcher engine mute | unmute
+wallpaper-fetcher engine listen on | off   # scenes respond to music (built-in player only)
 wallpaper-fetcher pause | resume | show | quit
 ```
 
@@ -126,6 +135,7 @@ Images you drop into the library folder yourself are picked up on the next start
 | Wallpapers | Your library folder: `<source>/<source>_<id>.<ext>`, plus a `.json` with credits |
 | Database, logs | `~/.local/share/dev.mcoombes.wallpaperfetcher/` |
 | Thumbnails | `~/.cache/dev.mcoombes.wallpaperfetcher/thumbnails/` |
+| Workshop downloads, SteamCMD | `~/.local/share/dev.mcoombes.wallpaperfetcher/steamcmd/` |
 
 ### Where things are stored (Windows)
 
@@ -172,6 +182,7 @@ Not included: **Pexels** (its API guidelines forbid wallpaper apps) and **NASA A
   [Blurred Wallpaper](https://github.com/bouteillerAlan/blurredwallpaper) plugin (`a2n.blur`)
   keep it, and Settings → Setting wallpapers can switch every monitor to it when it's
   installed, so the desktop blurs while a window is active.
+- **Wallpaper Engine** (KDE Plasma only): see below.
 - **GNOME, Cinnamon, MATE**: `gsettings`; one wallpaper across all monitors (GNOME also
   sets the lock screen). The tray needs GNOME's AppIndicator extension.
 - **Xfce**: `xfconf-query`, per monitor, every workspace.
@@ -179,6 +190,66 @@ Not included: **Pexels** (its API guidelines forbid wallpaper apps) and **NASA A
 - **Hyprland**: `swww`/`awww` if its daemon is running, otherwise `hyprpaper` via `hyprctl`.
 - **Other X11 window managers**: `feh`, if installed (other monitors keep their images
   from `~/.fehbg`).
+
+### Wallpaper Engine
+
+Wallpaper Engine items (Steam app 431960) play through Waywallen, which renders them in
+its own daemon and shows them through a Plasma wallpaper plugin. Wallpaper Fetcher lists
+what Waywallen found and tells it what to play where. Setup, once:
+
+1. Install Waywallen (on Arch, the AUR `waywallen` package; `waywallen-bin` installs its
+   files readable by root only). Its renderers need FFmpeg 7's libraries (`ffmpeg7.1`
+   from the AUR on Arch).
+2. Open Waywallen, then Plugins → + → the open-wallpaper-engine plugin.
+3. Add your Steam folder as a Wallpaper Engine library.
+
+Playing an item on a monitor switches that monitor's Plasma wallpaper plugin to
+Waywallen's (`org.waywallen.kde`) and names its display after the monitor; setting an
+image switches it back to the image plugin. The first time a monitor switches over takes
+a few seconds. Scheduled rotation leaves a monitor playing a Wallpaper Engine item alone;
+**Next** still changes it. Only scenes Waywallen's renderer supports look right; video and
+web wallpapers are simple.
+
+Sound: the Engine tab's bar has a mute button and a volume slider for all Wallpaper Engine
+items, and an item's panel can switch its own sound off (scenes and videos). The level is
+the one Plasma's volume control shows for "Waywallen Renderer", and it carries over to the
+next item.
+
+#### Downloading from the Steam Workshop
+
+The Engine tab's **Steam Workshop** button searches the Workshop and downloads items, so
+neither Steam nor Waywallen's library is needed for them. Downloads go through SteamCMD,
+Valve's command-line Steam tool, signed in with your own Steam account, which needs to own
+Wallpaper Engine.
+
+- The first sign-in downloads SteamCMD from Valve (about 200 MB once it has updated
+  itself) into `~/.local/share/dev.mcoombes.wallpaperfetcher/steamcmd`. It runs with that
+  folder as its home, so it never touches your Steam client's files.
+- Your password goes only to SteamCMD, on this computer. The app doesn't keep it; it keeps
+  only the account name. SteamCMD remembers the sign-in itself. The first time, Steam Guard
+  wants an emailed code or an approval in the Steam Mobile app within about a minute. To skip
+  the approval, type the code from the app's Steam Guard screen into the sign-in's optional
+  code box. **Settings → Steam Workshop → Sign out** makes it
+  forget.
+- Items download to `steamcmd/home/Steam/steamapps/workshop/content/431960/` in that
+  folder. Items Steam has too play from Steam's copy.
+- Waywallen only sees Steam's folders, so items only the app downloaded play through the
+  built-in renderer. An item's panel has **Remove this download**.
+- Scenes need Wallpaper Engine's shared effects, shaders and textures. **Settings → Steam
+  Workshop** says where it found Wallpaper Engine. If it isn't installed through Steam and
+  your account owns it, the same place has **Install Wallpaper Engine**. That downloads the
+  Windows edition (the only one) with SteamCMD into
+  `steamcmd/home/Steam/steamapps/common/wallpaper_engine`, purely for those files; it's never
+  run. The section stays hidden for an account that doesn't own it.
+- Results show items their authors rated Everyone, unless the age filter says otherwise.
+- Searching reads the Workshop's public pages, which have no API without a key, so a change
+  to those pages can break it until the app is updated. Downloading doesn't depend on them.
+
+For tools that take colours from the wallpaper (matugen, pywal and the like), each monitor's
+Waywallen settings get an `Image` entry, like an image wallpaper's: a still of what it
+plays. Videos give a full-size frame (needs `ffmpeg`); scenes and web wallpapers give their
+Workshop preview, which can be small. Stills are kept in
+`~/.cache/dev.mcoombes.wallpaperfetcher/engine-stills`.
 
 ### Windows notes
 

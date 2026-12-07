@@ -37,6 +37,16 @@ abstract final class AppPaths {
   static String logs([Map<String, String>? environment, bool? windows]) =>
       _paths(windows).join(dataDirectory(environment, windows), 'logs');
 
+  /// Files that can be made again (Linux: `$XDG_CACHE_HOME/<app id>`, like
+  /// path_provider; Windows: a `cache` folder in the data folder).
+  static String cache([Map<String, String>? environment, bool? windows]) {
+    final env = environment ?? Platform.environment;
+    if (_windows(windows)) return p.windows.join(dataDirectory(env, true), 'cache');
+    final cacheHome = env['XDG_CACHE_HOME'];
+    final base = cacheHome != null && cacheHome.isNotEmpty ? cacheHome : p.posix.join(env['HOME'] ?? '.', '.cache');
+    return p.posix.join(base, appId);
+  }
+
   /// The Unix socket the running app listens on for the command line.
   /// `$XDG_RUNTIME_DIR` on Linux and the app's data folder on Windows (which
   /// has Unix sockets since Windows 10 1803) are both private to the user.

@@ -69,11 +69,11 @@ void main() {
     await applier.apply(items['c']!, [left]);
     setter.applied.clear();
 
-    expect((await applier.previous(left))?.relativePath, 'b.png');
-    expect((await applier.previous(left))?.relativePath, 'a.png');
+    expect((await applier.previous(left))?.item?.relativePath, 'b.png');
+    expect((await applier.previous(left))?.item?.relativePath, 'a.png');
     expect(await applier.previous(left), isNull, reason: 'nothing older than a');
-    expect((await applier.next(left))?.relativePath, 'b.png');
-    expect((await applier.next(left))?.relativePath, 'c.png');
+    expect((await applier.next(left))?.item?.relativePath, 'b.png');
+    expect((await applier.next(left))?.item?.relativePath, 'c.png');
     expect(await applier.next(left), isNull, reason: 'already at the newest');
 
     expect(setter.applied, ['DP-1=b/fit', 'DP-1=a/fill', 'DP-1=b/fit', 'DP-1=c/fill'],
@@ -120,7 +120,7 @@ void main() {
 
     await library.delete(items['b']!);
     expect((await history.timeline('DP-1')).map((e) => e.item!.relativePath), ['c.png', 'a.png']);
-    expect((await applier.previous(left))?.relativePath, 'a.png');
+    expect((await applier.previous(left))?.item?.relativePath, 'a.png');
   });
 
   test('recent list includes history steps and survives deletions', () async {

@@ -35,6 +35,8 @@ String get usage {
     '  wallpaper-fetcher next',
     '  wallpaper-fetcher previous --screen DP-2',
     '  wallpaper-fetcher apply wallhaven/wallhaven_abc123.jpg --all',
+    '  wallpaper-fetcher engine "a lonely winter" --screen DP-2',
+    '  wallpaper-fetcher engine volume 30',
   ].join('\n');
 }
 
@@ -55,7 +57,8 @@ String get usage {
     CommandRequest(
       command,
       targets: screens.isNotEmpty ? screens : (results.flag('all') ? const ['*'] : null),
-      argument: results.rest.length > 1 ? results.rest[1] : null,
+      // The rest, so names work unquoted (`engine a lonely winter`).
+      argument: results.rest.length > 1 ? results.rest.skip(1).join(' ') : null,
       notify: notify,
     ),
     null,
@@ -133,7 +136,12 @@ Future<CommandHandler> openDirect({bool verbose = false}) async {
   } else {
     setter = const UnsupportedSetter("The command line can't set wallpapers on this platform.");
   }
-  final applier = WallpaperApplier(setter: setter, library: library, history: history);
+  final applier = WallpaperApplier(
+    setter: setter,
+    library: library,
+    history: history,
+    engine: createEnginePlayer(setter, settings: settings),
+  );
   final dio = createHttpClient();
   final rotation = RotationService(
     setter: setter,

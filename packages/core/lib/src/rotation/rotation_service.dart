@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:logging/logging.dart';
 
+import '../engine/engine_wallpaper.dart';
 import '../library/database.dart';
 import '../library/download_manager.dart';
 import '../library/history.dart';
@@ -30,17 +31,21 @@ final class RotationState {
 
 /// What a Next/Previous/scheduled change did.
 final class RotationOutcome {
-  const RotationOutcome(this.applied, {this.message});
+  const RotationOutcome(this.applied, {this.engines = const {}, this.message});
 
-  const RotationOutcome.nothing(String this.message) : applied = const {};
+  const RotationOutcome.nothing(String this.message) : applied = const {}, engines = const {};
 
   /// Target id -> image now on it.
   final Map<String, LibraryItem> applied;
 
+  /// Target id -> Wallpaper Engine item now on it (Previous/Next through
+  /// history can land on one).
+  final Map<String, EngineRef> engines;
+
   /// Why nothing (or not everything) changed, for the user.
   final String? message;
 
-  bool get changed => applied.isNotEmpty;
+  bool get changed => applied.isNotEmpty || engines.isNotEmpty;
 }
 
 /// The one rotation schedule plus the Next / Previous / Favourite actions
@@ -152,12 +157,14 @@ class RotationService {
   Future<RotationOutcome> previous({List<String>? targetIds}) => _serial(() async {
     final targets = await resolveTargets(targetIds);
     final applied = <String, LibraryItem>{};
+    final engines = <String, EngineRef>{};
     for (final target in targets) {
-      if (await applier.previous(target) case final item?) applied[target.id] = item;
+      final shown = await applier.previous(target);
+      if (shown?.item case final item?) applied[target.id] = item;
+      if (shown?.engine case final item?) engines[target.id] = item;
     }
-    return applied.isEmpty
-        ? const RotationOutcome.nothing('Nothing earlier in the history.')
-        : RotationOutcome(applied);
+    final outcome = RotationOutcome(applied, engines: engines);
+    return outcome.changed ? outcome : const RotationOutcome.nothing('Nothing earlier in the history.');
   });
 
   /// Favourites what's on the given screens now. Returns the images.
@@ -184,9 +191,21 @@ class RotationService {
   }
 
   Future<RotationOutcome> _next(List<String>? targetIds, {required bool scheduled}) async {
-    final targets = await resolveTargets(targetIds);
+    var targets = await resolveTargets(targetIds);
     if (targets.isEmpty) {
       return RotationOutcome.nothing('No screens to change. ${setter.name} may not be supported yet.');
+    }
+    if (scheduled) {
+      // A Wallpaper Engine item was put on deliberately; the schedule leaves
+      // it alone. Next (by hand) still moves on from it.
+      final now = await history.nowShowing();
+      targets = [for (final t in targets) if (now[t.id]?.engine == null) t];
+      if (targets.isEmpty) {
+        await _markRun();
+        return const RotationOutcome.nothing(
+          'Every rotation screen is showing a Wallpaper Engine item, so the schedule left them alone.',
+        );
+      }
     }
     if (_config.pool case DailyPool(:final sourceId)) {
       return _applyDaily(sourceId, targets, onlyIfNew: scheduled);
@@ -194,14 +213,14 @@ class RotationService {
 
     // Screens that were stepped back go forward through their history first.
     final applied = <String, LibraryItem>{};
+    final engines = <String, EngineRef>{};
     final fresh = <DisplayTarget>[];
     for (final target in targets) {
       if (await history.cursor(target.id) > 0) {
-        final item = await applier.next(target);
-        if (item != null) {
-          applied[target.id] = item;
-          continue;
-        }
+        final shown = await applier.next(target);
+        if (shown?.item case final item?) applied[target.id] = item;
+        if (shown?.engine case final item?) engines[target.id] = item;
+        if (shown != null) continue;
       }
       fresh.add(target);
     }
@@ -214,7 +233,7 @@ class RotationService {
         span ? [fresh.first] : fresh,
         exclude: {for (final i in applied.values) i.id},
       );
-      if (picks.isEmpty && applied.isEmpty) {
+      if (picks.isEmpty && applied.isEmpty && engines.isEmpty) {
         await _markRun();
         return RotationOutcome.nothing(_emptyPoolMessage());
       }
@@ -223,7 +242,7 @@ class RotationService {
       applied.addAll(picks);
     }
     await _markRun();
-    return RotationOutcome(applied);
+    return RotationOutcome(applied, engines: engines);
   }
 
   Future<RotationOutcome> _applyDaily(

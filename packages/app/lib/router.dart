@@ -5,6 +5,8 @@ import 'package:wallpaper_core/wallpaper_core.dart';
 
 import 'features/browse/browse_screen.dart';
 import 'features/browse/remote_preview_screen.dart';
+import 'features/engine/engine_screen.dart';
+import 'features/engine/workshop_screen.dart';
 import 'features/library/history_screen.dart';
 import 'features/library/library_detail_screen.dart';
 import 'features/library/library_screen.dart';
@@ -14,6 +16,8 @@ import 'features/welcome/welcome_screen.dart';
 import 'providers.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
+  // Wallpaper Engine gets a tab only where it can be played.
+  final engine = ref.read(enginePlayerProvider) != null;
   return GoRouter(
     initialLocation: '/browse',
     redirect: (context, state) {
@@ -26,7 +30,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell),
+        builder: (context, state, shell) => AppShell(shell: shell, engine: engine),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -59,6 +63,16 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          if (engine)
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/engine',
+                  builder: (_, _) => const EngineScreen(),
+                  routes: [GoRoute(path: 'workshop', builder: (_, _) => const WorkshopScreen())],
+                ),
+              ],
+            ),
           StatefulShellBranch(
             routes: [GoRoute(path: '/rotation', builder: (_, _) => const RotationScreen())],
           ),
@@ -73,13 +87,17 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// Navigation rail on wide windows, bottom bar on narrow ones (phones).
 class AppShell extends StatelessWidget {
-  const AppShell({super.key, required this.shell});
+  const AppShell({super.key, required this.shell, this.engine = false});
 
   final StatefulNavigationShell shell;
 
-  static const _destinations = [
+  /// Whether there's a Wallpaper Engine tab (after Library).
+  final bool engine;
+
+  List<({IconData icon, IconData selected, String label})> get _destinations => [
     (icon: Icons.explore_outlined, selected: Icons.explore, label: 'Browse'),
     (icon: Icons.photo_library_outlined, selected: Icons.photo_library, label: 'Library'),
+    if (engine) (icon: Icons.animation, selected: Icons.animation, label: 'Engine'),
     (icon: Icons.autorenew, selected: Icons.autorenew, label: 'Rotation'),
     (icon: Icons.settings_outlined, selected: Icons.settings, label: 'Settings'),
   ];

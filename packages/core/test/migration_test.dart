@@ -51,9 +51,44 @@ void main() {
       ApplyHistoryCompanion.insert(appliedAt: DateTime(2026), target: 'lock', fit: const Value(FitMode.fit)),
     );
     expect((await db.select(db.applyHistory).get()).last.fit, FitMode.fit);
+    expect(history.single.engine, isNull);
+    await db.into(db.applyHistory).insert(
+      ApplyHistoryCompanion.insert(
+        appliedAt: DateTime(2026, 12),
+        target: 'DP-2',
+        engine: const Value(EngineRef(key: 'workshop:1851524277', name: 'A Lonely Winter', type: EngineType.scene)),
+      ),
+    );
+    final engine = (await db.select(db.applyHistory).get()).last.engine!;
+    expect((engine.workshopId, engine.name, engine.type), ('1851524277', 'A Lonely Winter', EngineType.scene));
     expect((await db.select(db.wallpapers).get()).single.focusX, isNull);
     await db.update(db.wallpapers).write(const WallpapersCompanion(focusX: Value(0.25), focusY: Value(0.75)));
     final item = (await db.select(db.wallpapers).get()).single;
     expect((item.focusX, item.focusY), (0.25, 0.75));
+  });
+
+  test('opens again after an older version set the schema version back', () async {
+    final temp = await Directory.systemTemp.createTemp('wf_migrate_back_');
+    addTearDown(() => temp.delete(recursive: true));
+    final file = File(p.join(temp.path, 'library.sqlite'));
+
+    var db = AppDatabase(NativeDatabase(file));
+    await db.into(db.applyHistory).insert(
+      ApplyHistoryCompanion.insert(
+        appliedAt: DateTime(2026, 12),
+        target: 'DP-2',
+        engine: const Value(EngineRef(key: 'workshop:1', name: 'A')),
+      ),
+    );
+    await db.close();
+
+    // What 0.6.3 (schema 3) leaves behind: its version, our column.
+    sqlite3.open(file.path)
+      ..execute('PRAGMA user_version = 3')
+      ..close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    expect((await db.select(db.applyHistory).get()).single.engine!.name, 'A');
   });
 }

@@ -237,6 +237,102 @@ final recentHistoryProvider = StreamProvider<List<HistoryEntry>>(
   (ref) => ref.watch(servicesProvider).history.watchRecent(),
 );
 
+// --- Wallpaper Engine --------------------------------------------------------
+
+/// Plays Wallpaper Engine items; null where that isn't supported (only KDE
+/// Plasma, through Waywallen, so far).
+final enginePlayerProvider = Provider<EnginePlayer?>((ref) => ref.watch(servicesProvider).applier.engine);
+
+/// Null when there's no player at all.
+final engineAvailabilityProvider = FutureProvider<EngineAvailability?>(
+  (ref) async => ref.watch(enginePlayerProvider)?.availability(),
+);
+
+/// Wallpaper Engine's volume and mute. Null without a player.
+final engineSoundProvider = FutureProvider<EngineSound?>((ref) async => ref.watch(enginePlayerProvider)?.sound());
+
+/// Whether scenes that respond to sound may listen to what the computer
+/// plays; null where that can't be switched (Waywallen).
+final engineAudioResponseProvider = FutureProvider<bool?>(
+  (ref) async => ref.watch(enginePlayerProvider)?.audioResponse(),
+);
+
+/// An item's own settings, with their values now.
+final enginePropertiesProvider = FutureProvider.autoDispose.family<List<EngineProperty>, EngineRef>(
+  (ref, item) async => await ref.watch(enginePlayerProvider)?.properties(item) ?? const [],
+);
+
+/// Whether an item plays its own sound; null if it has no switch for that.
+final enginePlaysSoundProvider = FutureProvider.autoDispose.family<bool?, EngineRef>(
+  (ref, item) async => ref.watch(enginePlayerProvider)?.playsSound(item),
+);
+
+/// Where every item plays, by key, for the list's markers.
+final engineRoutesProvider = FutureProvider<Map<String, EngineRoute>>((ref) async {
+  final player = ref.watch(enginePlayerProvider);
+  final items = await ref.watch(engineWallpapersProvider.future);
+  return await player?.routes([for (final w in items) w.ref]) ?? const {};
+});
+
+/// Where one item plays.
+final engineRouteProvider = FutureProvider.autoDispose.family<EngineRoute?, EngineRef>(
+  (ref, item) async => (await ref.watch(enginePlayerProvider)?.routes([item]))?[item.key],
+);
+
+/// The player each screen uses now, by target id; looked at again whenever
+/// a screen gets something new.
+final engineScreenRenderersProvider = FutureProvider<Map<String, EngineRenderer>>((ref) async {
+  ref.watch(nowShowingProvider);
+  final player = ref.watch(enginePlayerProvider);
+  if (player == null) return const {};
+  try {
+    return await player.screenRenderers();
+  } on Object {
+    return const {};
+  }
+});
+
+/// Every Wallpaper Engine item Waywallen knows, by name.
+final engineWallpapersProvider = FutureProvider<List<EngineWallpaper>>((ref) async {
+  final player = ref.watch(enginePlayerProvider);
+  return player == null ? const [] : player.wallpapers();
+});
+
+final class EngineFilter {
+  const EngineFilter({this.text = '', this.type, this.tag});
+
+  final String text;
+  final EngineType? type;
+  final String? tag;
+
+  bool get isEmpty => text.trim().isEmpty && type == null && tag == null;
+
+  EngineFilter copyWith({String? text, EngineType? Function()? type, String? Function()? tag}) => EngineFilter(
+    text: text ?? this.text,
+    type: type == null ? this.type : type(),
+    tag: tag == null ? this.tag : tag(),
+  );
+
+  bool matches(EngineWallpaper w) {
+    if (type != null && w.type != type) return false;
+    if (tag != null && !w.tags.contains(tag)) return false;
+    final words = text.toLowerCase().split(RegExp(r'\s+')).where((word) => word.isNotEmpty);
+    final haystack = [w.name, ...w.tags, ?w.workshopId].join(' ').toLowerCase();
+    return words.every(haystack.contains);
+  }
+}
+
+class EngineFilterNotifier extends Notifier<EngineFilter> {
+  @override
+  EngineFilter build() => const EngineFilter();
+
+  void set(EngineFilter filter) => state = filter;
+
+  void clear() => state = const EngineFilter();
+}
+
+final engineFilterProvider = NotifierProvider<EngineFilterNotifier, EngineFilter>(EngineFilterNotifier.new);
+
 // --- Settings ----------------------------------------------------------------
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {

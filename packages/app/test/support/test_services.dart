@@ -93,7 +93,13 @@ class TestEnv {
   final Directory temp;
 
   /// Call inside `tester.runAsync`: it touches the real file system.
-  static Future<TestEnv> create({bool withLibrary = true, FakeSetter? setter}) async {
+  static Future<TestEnv> create({
+    bool withLibrary = true,
+    FakeSetter? setter,
+    EnginePlayer? engine,
+    WorkshopBrowser? workshop,
+    WorkshopDownloads? workshopDownloads,
+  }) async {
     final temp = await Directory.systemTemp.createTemp('wf_app_test_');
     final db = AppDatabase(NativeDatabase.memory());
     final settings = SettingsStore(db);
@@ -105,7 +111,7 @@ class TestEnv {
     final apiKeys = ApiKeys();
     final keyStore = FakeKeyStore();
     final downloads = DownloadManager(dio: dio, library: library);
-    final applier = WallpaperApplier(setter: setter, library: library, history: history);
+    final applier = WallpaperApplier(setter: setter, library: library, history: history, engine: engine);
     final services = AppServices(
       db: db,
       settings: settings,
@@ -135,6 +141,8 @@ class TestEnv {
       thumbnails: ThumbnailCache(p.join(temp.path, 'thumbs')),
       initialSettings: const {SettingsKeys.minResolution: '3840x2160'},
       logDirectory: p.join(temp.path, 'logs'),
+      workshop: workshop,
+      workshopDownloads: workshopDownloads,
     );
     return TestEnv._(services, setter, keyStore, temp);
   }

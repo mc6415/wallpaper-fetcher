@@ -8,6 +8,9 @@ import 'package:wallpaper_core/wallpaper_core.dart';
 import '../../platform/android/saf_storage.dart';
 import '../../platform/files.dart';
 import '../../providers.dart';
+import '../engine/engine_install_tile.dart';
+import '../engine/steam_sign_in.dart';
+import '../engine/workshop_controller.dart';
 import '../../widgets/common.dart';
 import '../browse/browse_controller.dart';
 
@@ -342,6 +345,11 @@ class SettingsScreen extends ConsumerWidget {
                   value: kde.blurAvailable && ref.watch(kdeBlurProvider),
                   onChanged: kde.blurAvailable ? (on) => ref.read(kdeBlurProvider.notifier).set(on) : null,
                 ),
+              if (ref.watch(workshopDownloadsProvider) != null) ...[
+                header('Steam Workshop'),
+                const _SteamAccountTile(),
+                const WallpaperEngineInstallTile(),
+              ],
               header('About'),
               const ListTile(
                 leading: Icon(Icons.info_outline),
@@ -435,3 +443,51 @@ String get _whereKeysGo => switch (Platform.operatingSystem) {
   'windows' => "It's stored encrypted with your Windows account, not as plain text.",
   _ => 'It is stored in your system keyring, not in a file.',
 };
+
+/// The Steam account Workshop downloads use.
+class _SteamAccountTile extends ConsumerWidget {
+  const _SteamAccountTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final account = ref.watch(steamAccountProvider).value;
+    final downloads = ref.watch(workshopDownloadsProvider)!;
+    if (account == null) {
+      return ListTile(
+        leading: const Icon(Icons.account_circle_outlined),
+        title: const Text('Not signed in to Steam'),
+        subtitle: const Text(
+          'Workshop items download with your own Steam account, which needs to own Wallpaper Engine.',
+        ),
+        trailing: OutlinedButton(onPressed: () => showSteamSignIn(context), child: const Text('Sign in')),
+      );
+    }
+    return ListTile(
+      leading: const Icon(Icons.account_circle_outlined),
+      title: Text('Signed in to Steam as $account'),
+      subtitle: Text('Downloads are kept in ${downloads.steamcmd.contentDir}.'),
+      trailing: OutlinedButton(
+        onPressed: () async {
+          final sure = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Sign out of Steam?'),
+              content: const Text(
+                'SteamCMD forgets its saved sign-in. Downloaded items stay; downloading more needs signing in again.',
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+                FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Sign out')),
+              ],
+            ),
+          );
+          if (sure != true) return;
+          await downloads.signOut();
+          ref.invalidate(steamAccountProvider);
+        },
+        child: const Text('Sign out'),
+      ),
+      onTap: canOpenFolders ? () => openFolder(downloads.steamcmd.contentDir) : null,
+    );
+  }
+}

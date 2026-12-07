@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../engine/engine_wallpaper.dart';
 import '../models/display_target.dart';
 import '../models/orientation.dart';
 
@@ -16,6 +17,17 @@ class StringListConverter extends TypeConverter<List<String>, String> {
 
   @override
   String toSql(List<String> value) => jsonEncode(value);
+}
+
+class EngineRefConverter extends TypeConverter<EngineRef, String> {
+  const EngineRefConverter();
+
+  @override
+  EngineRef fromSql(String fromDb) =>
+      EngineRef.fromJson(jsonDecode(fromDb)) ?? const EngineRef(key: 'file:', name: 'Unknown item');
+
+  @override
+  String toSql(EngineRef value) => jsonEncode(value.toJson());
 }
 
 /// One image in the library.
@@ -85,6 +97,10 @@ class ApplyHistory extends Table {
   /// become new history positions themselves.
   BoolColumn get viaHistory => boolean().withDefault(const Constant(false))();
   TextColumn get fit => textEnum<FitMode>().nullable()();
+
+  /// A Wallpaper Engine item, when that's what was put on (then
+  /// [wallpaperId] is null).
+  TextColumn get engine => text().map(const EngineRefConverter()).nullable()();
 }
 
 @DataClassName('SettingEntry')
@@ -101,7 +117,12 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
+
+  Future<bool> _hasColumn(String table, String column) async {
+    final columns = await customSelect('PRAGMA table_info($table)').get();
+    return columns.any((c) => c.read<String>('name') == column);
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -113,6 +134,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.addColumn(wallpapers, wallpapers.focusX);
         await m.addColumn(wallpapers, wallpapers.focusY);
+      }
+      // Opening this database in an older version afterwards sets its version
+      // back without dropping the column, so it may already be there.
+      if (from < 4 && !await _hasColumn('apply_history', 'engine')) {
+        await m.addColumn(applyHistory, applyHistory.engine);
       }
     },
     beforeOpen: (details) async {

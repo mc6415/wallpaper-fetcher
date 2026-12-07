@@ -1,0 +1,123 @@
+{
+ "count": 6,
+ "wallpapers": [
+  {
+   "description": "I do not own the artwork.\n\nOriginal Artwork:\nhttps://www.artstation.com/artwork/",
+   "external_id": "1851524277",
+   "height": 2160,
+   "hidden": false,
+   "id": "47",
+   "metadata": {},
+   "name": "A Lonely Winter",
+   "overrides_json": "",
+   "preview": "/home/me/.steam/steam/steamapps/workshop/content/431960/1851524277/preview.gif",
+   "resource": "/home/me/.steam/steam/steamapps/workshop/content/431960/1851524277/scene.pkg",
+   "schema_json": "",
+   "size": 17031212,
+   "tags": [
+    "Landscape"
+   ],
+   "type": "scene",
+   "web_url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1851524277",
+   "width": 3840
+  },
+  {
+   "description": "A fully animated, snowy winter scene!\r\n\r\nHighly Customizable 4k/UHD [3840 x 1920",
+   "external_id": "2720494794",
+   "height": 2160,
+   "hidden": false,
+   "id": "87",
+   "metadata": {},
+   "name": "Snowy Winter Day (4k/UHD)",
+   "overrides_json": "",
+   "preview": "/home/me/.steam/steam/steamapps/workshop/content/431960/2720494794/preview.gif",
+   "resource": "/home/me/.steam/steam/steamapps/workshop/content/431960/2720494794/Day_HeavySnow.mp4",
+   "schema_json": "",
+   "size": 210334528,
+   "tags": [
+    "Landscape"
+   ],
+   "type": "video",
+   "web_url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2720494794",
+   "width": 3840
+  },
+  {
+   "description": "Customizable neon sunset. Lots of custom shaders.\r\n\r\n- Customizable colors for e",
+   "external_id": "",
+   "height": 0,
+   "hidden": false,
+   "id": "12",
+   "metadata": {},
+   "name": "Neon Sunset",
+   "overrides_json": "",
+   "preview": "/home/me/.steam/steam/steamapps/common/wallpaper_engine/projects/defaultprojects/neon_sunset/preview.jpg",
+   "resource": "/home/me/.steam/steam/steamapps/common/wallpaper_engine/projects/defaultprojects/neon_sunset/scene.json",
+   "schema_json": "",
+   "size": 0,
+   "tags": [
+    "Retro"
+   ],
+   "type": "scene",
+   "web_url": "",
+   "width": 0
+  },
+  {
+   "description": "",
+   "external_id": "1564943754",
+   "height": 0,
+   "hidden": false,
+   "id": "33",
+   "metadata": {},
+   "name": "Watching the Universe",
+   "overrides_json": "",
+   "preview": "/home/me/.steam/steam/steamapps/workshop/content/431960/1564943754/preview.jpg",
+   "resource": "/home/me/.steam/steam/steamapps/workshop/content/431960/1564943754/project.json",
+   "schema_json": "",
+   "size": 2198634,
+   "tags": [
+    "Sci-Fi"
+   ],
+   "type": "web",
+   "web_url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1564943754",
+   "width": 0
+  },
+  {
+   "description": "[h1]Customizable elements:[/h1]\n[list]\n    [*]Colors (1–8, custom or color-wave)",
+   "external_id": "1103493745",
+   "height": 0,
+   "hidden": false,
+   "id": "20",
+   "metadata": {},
+   "name": "Colorful Matrix",
+   "overrides_json": "",
+   "preview": "/home/me/.steam/steam/steamapps/workshop/content/431960/1103493745/preview.gif",
+   "resource": "/home/me/.steam/steam/steamapps/workshop/content/431960/1103493745",
+   "schema_json": "",
+   "size": 676351,
+   "tags": [
+    "Abstract"
+   ],
+   "type": "web",
+   "web_url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1103493745",
+   "width": 0
+  },
+  {
+   "description": "",
+   "external_id": "wallhaven-abc123",
+   "height": 2160,
+   "hidden": false,
+   "id": "200",
+   "metadata": {},
+   "name": "Mountain lake",
+   "overrides_json": "",
+   "preview": "/home/me/.cache/waywallen/wallhaven/abc123.jpg",
+   "resource": "/home/me/Pictures/waywallen/wallhaven-abc123.jpg",
+   "schema_json": "",
+   "size": 1234567,
+   "tags": [],
+   "type": "image",
+   "web_url": "https://wallhaven.cc/w/abc123",
+   "width": 3840
+  }
+ ]
+}

@@ -46,6 +46,8 @@ class AppServices {
     required this.logDirectory,
     this.startupRescan,
     this.keyringError,
+    this.workshop,
+    this.workshopDownloads,
   });
 
   final AppDatabase db;
@@ -73,6 +75,11 @@ class AppServices {
 
   /// Set when saved API keys couldn't be read from the keyring.
   final String? keyringError;
+
+  /// The Steam Workshop, where downloaded items can be played: with the
+  /// built-in player (Waywallen plays only what Steam downloaded).
+  final WorkshopBrowser? workshop;
+  final WorkshopDownloads? workshopDownloads;
 
   /// With [background] (Android's rotation job), only what rotation needs:
   /// no keyring, no rescan, no global error handlers.
@@ -169,7 +176,10 @@ class AppServices {
       WikimediaSource.sourceId: WikimediaSource(dio: dio),
     };
     final downloads = DownloadManager(dio: dio, library: library);
-    final applier = WallpaperApplier(setter: setter, library: library, history: history);
+    // Wallpaper Engine items (through Waywallen): KDE Plasma only so far.
+    final engine = Platform.isLinux ? createEnginePlayer(setter, settings: settings) : null;
+    final applier = WallpaperApplier(setter: setter, library: library, history: history, engine: engine);
+    final workshop = SteamCmd.supported && !background && (engine is KdeAutoPlayer || engine is KdeBuiltinPlayer);
     final rotation = RotationService(
       setter: setter,
       applier: applier,
@@ -203,6 +213,8 @@ class AppServices {
       logDirectory: logDirectory,
       startupRescan: startupRescan,
       keyringError: keyringError,
+      workshop: workshop ? WorkshopBrowser(dio: dio) : null,
+      workshopDownloads: workshop ? WorkshopDownloads(steamcmd: SteamCmd(), settings: settings) : null,
     );
   }
 
@@ -234,6 +246,7 @@ class AppServices {
   Future<void> dispose() async {
     await rotation.dispose();
     await downloads.dispose();
+    workshopDownloads?.close();
     dio.close();
     await db.close();
   }

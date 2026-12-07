@@ -7,6 +7,8 @@ import 'package:wallpaper_core/wallpaper_core.dart';
 import '../../providers.dart';
 import '../../widgets/common.dart';
 import '../apply/apply_sheet.dart';
+import '../engine/engine_preview.dart';
+import '../engine/engine_sheet.dart';
 import 'library_thumbnail.dart';
 
 /// A name for a library image: its title, or its file name.
@@ -31,6 +33,33 @@ class HistoryScreen extends ConsumerWidget {
           itemBuilder: (context, i) {
             final entry = list[i];
             final item = entry.item;
+            if (entry.engine case final engine?) {
+              return ListTile(
+                leading: SizedBox(
+                  width: 96,
+                  height: 54,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: EnginePreview(path: engine.preview, type: engine.type, decodeWidth: 192),
+                  ),
+                ),
+                title: Text(engine.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(
+                  [
+                    labels[entry.target] ?? entry.target,
+                    formatRelative(entry.appliedAt),
+                    'Wallpaper Engine',
+                    if (entry.viaHistory) 'via Previous/Next',
+                  ].join(' · '),
+                ),
+                trailing: IconButton(
+                  tooltip: 'Play again',
+                  icon: const Icon(Icons.wallpaper),
+                  onPressed: () => showEngineSheet(context, engine),
+                ),
+                onTap: () => showEngineSheet(context, engine),
+              );
+            }
             return ListTile(
               leading: SizedBox(
                 width: 96,

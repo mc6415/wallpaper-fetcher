@@ -46,11 +46,12 @@ class RotationPicker {
     for (final target in targets) {
       final shape = WallpaperOrientation.of(target.width, target.height);
       bool fits(LibraryItem i) => i.orientation == shape || i.orientation == WallpaperOrientation.square;
-      final timeline = await _history.timeline(target.id);
+      // Images only: a Wallpaper Engine item in between doesn't count.
+      final shown = [for (final e in await _history.timeline(target.id)) ?e.item];
 
       final LibraryItem choice;
       if (config.order == RotationOrder.sequential) {
-        final current = timeline.firstOrNull?.item?.id;
+        final current = shown.firstOrNull?.id;
         final start = current == null ? -1 : pool.indexWhere((i) => i.id == current);
         LibraryItem? nextWhere(bool Function(LibraryItem) ok) {
           for (var step = 1; step <= pool.length; step++) {
@@ -66,7 +67,7 @@ class RotationPicker {
       } else {
         // Remember up to half the pool (max 20) so small pools still vary.
         final recentCount = min(20, pool.length ~/ 2);
-        final recent = {for (final e in timeline.take(recentCount)) e.item!.id};
+        final recent = {for (final i in shown.take(recentCount)) i.id};
         // Shape matters more than variety: a portrait image on a landscape
         // monitor looks worse than seeing a landscape one again.
         final tiers = [

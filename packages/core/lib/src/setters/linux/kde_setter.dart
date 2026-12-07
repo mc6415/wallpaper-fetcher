@@ -76,9 +76,21 @@ class KdeSetter implements WallpaperSetter {
   /// Whether [blurPlugin] is installed, for the user or system-wide.
   bool get blurAvailable => _blurInstalled();
 
-  /// Looks for the plugin's package in the XDG data directories, the same
-  /// places Plasma loads wallpaper plugins from.
-  static bool isBlurPluginInstalled({Map<String, String>? environment}) {
+  /// Waywallen's wallpaper plugin (AUR `plasma-wallpaper-waywallen`): shows
+  /// what the Waywallen daemon renders, such as Wallpaper Engine items.
+  static const waywallenPlugin = 'org.waywallen.kde';
+
+  /// Our own wallpaper plugin (`plasma/package` in this repository): plays
+  /// images, videos, web pages and, through wallpaper-fetcher-renderer,
+  /// Wallpaper Engine scenes.
+  static const ownPlugin = 'dev.mcoombes.wallpaperfetcher';
+
+  static bool isBlurPluginInstalled({Map<String, String>? environment}) =>
+      isPluginInstalled(blurPlugin, environment: environment);
+
+  /// Looks for a wallpaper plugin's package in the XDG data directories, the
+  /// same places Plasma loads wallpaper plugins from.
+  static bool isPluginInstalled(String pluginId, {Map<String, String>? environment}) {
     final env = environment ?? Platform.environment;
     final home = env['HOME'] ?? '';
     final dataHome = env['XDG_DATA_HOME'] ?? '$home/.local/share';
@@ -86,7 +98,7 @@ class KdeSetter implements WallpaperSetter {
     final separator = Platform.isWindows ? ';' : ':';
     final dataDirs = (env['XDG_DATA_DIRS'] ?? '').split(separator).where((d) => d.isNotEmpty);
     final dirs = [dataHome, ...(dataDirs.isEmpty ? ['/usr/local/share', '/usr/share'] : dataDirs)];
-    return dirs.any((d) => File('$d/plasma/wallpapers/$blurPlugin/metadata.json').existsSync());
+    return dirs.any((d) => File('$d/plasma/wallpapers/$pluginId/metadata.json').existsSync());
   }
 
   @override
@@ -201,6 +213,167 @@ print(JSON.stringify({applied: Object.keys(updated).length}));
 ''';
   }
 
+  /// Puts Waywallen's plugin on the given screens (index -> display name), so
+  /// Waywallen can draw on them. Returns the screens that changed (switched
+  /// plugin or display name): their Waywallen display reconnects, and
+  /// Waywallen then puts back whatever it last showed there.
+  Future<Set<int>> useWaywallen(Map<int, String> displayNames) async {
+    if (displayNames.isEmpty) return const {};
+    final json = _decodeObject(await _eval(buildWaywallenScript(displayNames)));
+    final screens = json['screens'];
+    if (screens is! int || screens < displayNames.length) {
+      throw WallpaperSetterException(
+        'Plasma only switched ${screens ?? 0} of ${displayNames.length} screens to Waywallen.',
+      );
+    }
+    return {for (final i in json['changed'] as List? ?? const []) (i as num).toInt()};
+  }
+
+  /// See [useWaywallen]. The display name is written before the plugin is
+  /// switched, so the plugin starts with it rather than renaming itself
+  /// straight afterwards (each rename reconnects the display).
+  static String buildWaywallenScript(Map<int, String> displayNames) => '''
+var names = ${jsonEncode({for (final MapEntry(key: i, value: n) in displayNames.entries) '$i': n})};
+var plugin = ${jsonEncode(waywallenPlugin)};
+var seen = {};
+var changed = {};
+var desktopList = desktops();
+for (var i = 0; i < desktopList.length; i++) {
+  var d = desktopList[i];
+  var name = names[String(d.screen)];
+  if (name === undefined) continue;
+  d.currentConfigGroup = ["Wallpaper", plugin, "General"];
+  if (d.readConfig("DisplayName") != name) {
+    d.writeConfig("DisplayName", name);
+    changed[d.screen] = true;
+  }
+  if (d.wallpaperPlugin != plugin) {
+    d.wallpaperPlugin = plugin;
+    changed[d.screen] = true;
+  }
+  seen[d.screen] = true;
+}
+print(JSON.stringify({screens: Object.keys(seen).length, changed: Object.keys(changed).map(Number)}));
+''';
+
+  /// Records in each screen's Waywallen settings (as `Image`, the key image
+  /// wallpapers use) a still of what it plays, so tools that take colours
+  /// from the wallpaper image have one. Waywallen itself ignores the key.
+  /// Screens not on Waywallen are left alone. [images] are file paths by
+  /// Plasma screen index.
+  Future<void> setWaywallenImages(Map<int, String> images) async {
+    if (images.isEmpty) return;
+    await _eval(buildWaywallenImageScript(images));
+  }
+
+  /// See [setWaywallenImages]. Unchanged values aren't written again, which
+  /// would wake config watchers for nothing.
+  static String buildWaywallenImageScript(Map<int, String> images) => '''
+var images = ${jsonEncode({for (final MapEntry(key: i, value: path) in images.entries) '$i': Uri.file(path).toString()})};
+var plugin = ${jsonEncode(waywallenPlugin)};
+var written = [];
+var desktopList = desktops();
+for (var i = 0; i < desktopList.length; i++) {
+  var d = desktopList[i];
+  var image = images[String(d.screen)];
+  if (image === undefined || d.wallpaperPlugin != plugin) continue;
+  d.currentConfigGroup = ["Wallpaper", plugin, "General"];
+  if (d.readConfig("Image") != image) {
+    d.writeConfig("Image", image);
+    written.push(d.screen);
+  }
+}
+print(JSON.stringify({written: written}));
+''';
+
+  /// Puts our own plugin on the given screens (Plasma screen index ->
+  /// what to show), with the settings it plays from. [renderer] is the
+  /// renderer it starts for scenes; [volume] (0–100) and [muted] are for
+  /// videos and web pages, and [audioResponse] lets scenes listen to what
+  /// the computer plays.
+  Future<void> useOwnPlugin(
+    Map<int, PluginWallpaper> perScreen, {
+    required String renderer,
+    required int volume,
+    required bool muted,
+    bool audioResponse = true,
+  }) async {
+    if (perScreen.isEmpty) return;
+    final json = _decodeObject(
+      await _eval(
+        buildOwnPluginScript(perScreen, renderer: renderer, volume: volume, muted: muted, audioResponse: audioResponse),
+      ),
+    );
+    final screens = json['screens'];
+    if (screens is! int || screens < perScreen.length) {
+      throw WallpaperSetterException('Plasma only switched ${screens ?? 0} of ${perScreen.length} screens.');
+    }
+  }
+
+  /// See [useOwnPlugin]. Settings are written before the plugin is switched,
+  /// so it starts with them; unchanged values aren't written again, which
+  /// would make it reload for nothing.
+  static String buildOwnPluginScript(
+    Map<int, PluginWallpaper> perScreen, {
+    required String renderer,
+    required int volume,
+    required bool muted,
+    bool audioResponse = true,
+  }) => '''
+var wallpapers = ${jsonEncode({for (final MapEntry(key: i, value: w) in perScreen.entries) '$i': w.toConfig()})};
+var shared = ${jsonEncode({'Renderer': renderer, 'Volume': volume.clamp(0, 100), 'Muted': muted, 'AudioResponse': audioResponse})};
+var plugin = ${jsonEncode(ownPlugin)};
+var seen = 0;
+var desktopList = desktops();
+for (var i = 0; i < desktopList.length; i++) {
+  var d = desktopList[i];
+  var w = wallpapers[String(d.screen)];
+  if (w === undefined) continue;
+  d.currentConfigGroup = ["Wallpaper", plugin, "General"];
+  var settings = [w, shared];
+  for (var j = 0; j < settings.length; j++) {
+    for (var key in settings[j]) {
+      if (String(d.readConfig(key)) != String(settings[j][key])) d.writeConfig(key, settings[j][key]);
+    }
+  }
+  if (d.wallpaperPlugin != plugin) d.wallpaperPlugin = plugin;
+  seen++;
+}
+print(JSON.stringify({screens: seen}));
+''';
+
+  /// Sets the sound of videos and web pages on every screen showing our
+  /// plugin. Screens on other plugins are left alone.
+  Future<void> setOwnPluginSound({required int volume, required bool muted}) async {
+    await _eval(buildOwnPluginSoundScript(volume: volume, muted: muted));
+  }
+
+  static String buildOwnPluginSoundScript({required int volume, required bool muted}) =>
+      buildOwnPluginSettingsScript({'Volume': volume.clamp(0, 100), 'Muted': muted});
+
+  /// Writes plugin settings (`main.xml` keys) on every screen showing our
+  /// plugin, or only those showing [source]. Screens on other plugins are
+  /// left alone.
+  Future<void> setOwnPluginSettings(Map<String, Object> settings, {String? source}) async {
+    await _eval(buildOwnPluginSettingsScript(settings, source: source));
+  }
+
+  static String buildOwnPluginSettingsScript(Map<String, Object> settings, {String? source}) => '''
+var settings = ${jsonEncode(settings)};
+var plugin = ${jsonEncode(ownPlugin)};
+var source = ${jsonEncode(source)};
+var desktopList = desktops();
+for (var i = 0; i < desktopList.length; i++) {
+  var d = desktopList[i];
+  if (d.wallpaperPlugin != plugin) continue;
+  d.currentConfigGroup = ["Wallpaper", plugin, "General"];
+  if (source !== null && String(d.readConfig("Source")) != source) continue;
+  for (var key in settings) {
+    if (String(d.readConfig(key)) != String(settings[key])) d.writeConfig(key, settings[key]);
+  }
+}
+''';
+
   static const screensScript = '''
 var s = [];
 for (var i = 0; i < screenCount; i++) {
@@ -209,6 +382,27 @@ for (var i = 0; i < screenCount; i++) {
 }
 print(JSON.stringify(s));
 ''';
+
+  /// Each screen's wallpaper plugin, by screen index.
+  static const pluginsScript = '''
+var plugins = {};
+var desktopList = desktops();
+for (var i = 0; i < desktopList.length; i++) {
+  var d = desktopList[i];
+  if (d.screen >= 0) plugins[d.screen] = d.wallpaperPlugin;
+}
+print(JSON.stringify({plugins: plugins}));
+''';
+
+  /// The wallpaper plugin each screen uses now, by target id.
+  Future<Map<String, String>> wallpaperPlugins() async {
+    final plugins = _decodeObject(await _eval(pluginsScript))['plugins'];
+    if (plugins is! Map) return const {};
+    return {
+      for (final s in await screens())
+        if (plugins['${s.index}'] case final String plugin) s.target.id: plugin,
+    };
+  }
 
   static List<PlasmaGeometry> parsePlasmaScreens(String json) => [
     for (final s in (jsonDecode(json) as List).cast<Map<String, Object?>>())
@@ -357,4 +551,47 @@ print(JSON.stringify(s));
       return const {};
     }
   }
+}
+
+/// What our own plugin shows on one screen.
+final class PluginWallpaper {
+  const PluginWallpaper({required this.kind, required this.source, this.still, this.silent = false, this.properties = const {}});
+
+  /// `image`, `video`, `web` or `scene`.
+  final String kind;
+
+  /// The image, video or web page file, or the scene's project folder.
+  final String source;
+
+  /// An image shown until [source] plays, and on the lock screen.
+  final String? still;
+
+  /// Its own sound is kept off, whatever the plugin's volume and mute say.
+  final bool silent;
+
+  /// The user's values for its own settings, over its project.json's.
+  final Map<String, Object?> properties;
+
+  Map<String, Object> toConfig() => {
+    'Kind': kind,
+    'Source': source,
+    'Image': still ?? '',
+    'Silent': silent,
+    'Properties': properties.isEmpty ? '' : jsonEncode(properties),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is PluginWallpaper &&
+      other.kind == kind &&
+      other.source == source &&
+      other.still == still &&
+      other.silent == silent &&
+      jsonEncode(other.properties) == jsonEncode(properties);
+
+  @override
+  int get hashCode => Object.hash(kind, source, still, silent, jsonEncode(properties));
+
+  @override
+  String toString() => 'PluginWallpaper($kind, $source)';
 }

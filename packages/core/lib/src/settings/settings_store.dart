@@ -32,6 +32,38 @@ abstract final class SettingsKeys {
   /// `true` to put wallpapers on KDE through the Blurred Wallpaper plugin
   /// (blurs while a window is active), when it's installed.
   static const kdeBlurredWallpaper = 'kde.blurredWallpaper';
+
+  /// A Wallpaper Engine volume (0–100) chosen while nothing played sound,
+  /// for the next item that does. Cleared once given.
+  static const engineVolume = 'engine.pendingVolume';
+
+  /// The built-in Wallpaper Engine player's sound for videos and web pages:
+  /// a level (0–100) and whether it's muted ('true'/'false').
+  static const builtinEngineVolume = 'engine.builtin.volume';
+  static const builtinEngineMuted = 'engine.builtin.muted';
+
+  /// Whether the built-in player's scenes that respond to sound may listen
+  /// to what the computer plays ('true'/'false'; on unless turned off).
+  static const builtinEngineAudioResponse = 'engine.builtin.audioResponse';
+
+  /// Items whose own sound the built-in player keeps off: a JSON list of
+  /// their keys.
+  static const builtinEngineSilent = 'engine.builtin.silent';
+
+  /// The user's values for items' own settings in the built-in player:
+  /// JSON, `{item key: {property: value}}`.
+  static const builtinEngineProperties = 'engine.builtin.properties';
+
+  /// The Steam account Workshop downloads sign in with (never its password:
+  /// SteamCMD keeps its own saved sign-in).
+  static const steamAccount = 'workshop.steamAccount';
+
+  /// The Workshop browser's age rating filter ([WorkshopAgeRating] name).
+  static const workshopAgeRating = 'workshop.ageRating';
+
+  /// Whether the signed-in Steam account owns Wallpaper Engine, as
+  /// `ACCOUNT:yes` or `ACCOUNT:no`.
+  static const engineOwnership = 'workshop.engineOwnership';
 }
 
 /// String key/value settings stored in the library database.

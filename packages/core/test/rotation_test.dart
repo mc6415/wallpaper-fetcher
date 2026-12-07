@@ -328,6 +328,8 @@ void main() {
     expect(AppPaths.database(env, false), '/home/me/.local/share/dev.mcoombes.wallpaperfetcher/library.sqlite');
     expect(AppPaths.socket(env, false), '/run/user/1000/wallpaper-fetcher.sock');
     expect(AppPaths.dataDirectory({...env, 'XDG_DATA_HOME': '/data'}, false), '/data/dev.mcoombes.wallpaperfetcher');
+    expect(AppPaths.cache(env, false), '/home/me/.cache/dev.mcoombes.wallpaperfetcher');
+    expect(AppPaths.cache({...env, 'XDG_CACHE_HOME': '/c'}, false), '/c/dev.mcoombes.wallpaperfetcher');
   });
 
   test("AppPaths on Windows match path_provider's folder for the app", () {

@@ -46,13 +46,18 @@ void main() {
     expect(direct.seen, isEmpty);
   });
 
-  test('--screen and --all choose the targets; the second word is the argument', () async {
+  test('--screen and --all choose the targets; the words after the command are the argument', () async {
     await run(['previous', '-s', 'DP-1', '--screen', 'DP-2']);
     await run(['next', '--all']);
     await run(['apply', 'wallhaven/x.jpg']);
+    await run(['engine', 'volume', '30']);
+    await run(['engine', 'a', 'lonely', 'winter', '--screen', 'DP-2']);
     expect(sent[0].targets, ['DP-1', 'DP-2']);
     expect(sent[1].targets, ['*']);
     expect(sent[2].argument, 'wallhaven/x.jpg');
+    expect(sent[3].argument, 'volume 30');
+    expect(sent[4].argument, 'a lonely winter');
+    expect(sent[4].targets, ['DP-2']);
   });
 
   test('works without the app by opening the library directly', () async {

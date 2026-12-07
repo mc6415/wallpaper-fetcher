@@ -27,6 +27,7 @@ wallpaper-fetcher/
 │   │   │   ├── setters/          # WallpaperSetter + linux/ (detection, kde, gnome, ...) + windows/
 │   │   │   ├── platform/         # Windows registry helper
 │   │   │   ├── rotation/         # next image per target, history
+│   │   │   ├── engine/           # Wallpaper Engine items, played through Waywallen
 │   │   │   ├── net/              # HTTP client, rate limiting, retries
 │   │   │   ├── settings/
 │   │   │   └── ipc/              # CLI <-> running tray app
@@ -34,9 +35,11 @@ wallpaper-fetcher/
 │   │   └── tool/windows_smoke.dart  # drives the real Windows calls in CI
 │   ├── cli/                      # wallpaper-fetcher next|previous|favourite|apply|status (Phase 3)
 │   └── app/                      # Flutter app
-│       ├── lib/features/         # browse/ library/ detail/ rotation/ settings/
+│       ├── lib/features/         # browse/ library/ detail/ engine/ rotation/ settings/
 │       ├── lib/platform/         # tray, accent colour; android/ (setter, picked folders, rotation job)
 │       └── android/.../wallpaperfetcher/  # WallpaperChannel, StorageChannel + SafTree, RotationWorker
+├── renderer/                     # Rust: our own Wallpaper Engine scene renderer (docs/SCENE_RENDERER.md)
+│   └── crates/wescene/           # scene packages, .tex textures, scene JSON; `wescene survey`
 ├── packaging/linux/              # AppRun, desktop entry, build-appimage.sh
 ├── packaging/windows/            # Inno Setup script, wallpaper-fetcher.cmd
 └── .github/workflows/build.yml   # tests + AppImage + APK + installer; releases on v* tags
@@ -191,6 +194,40 @@ desktop monitors and the Fold's screens use the same model.
 | args | CLI parsing | 3 |
 | win32 6.x, ffi | Windows wallpaper COM API, registry, known folders | 5 |
 | androidx.work (Gradle, not pub) | Android background rotation | 4 |
+- Wallpaper Engine (KDE Plasma): played through Waywallen (`waywallen-switch`, its daemon,
+  and the `org.waywallen.kde` Plasma plugin), not the older `wallpaperEngineKde` plugin,
+  whose unmaintained renderer draws current scenes (shaders using `_rt_shadowAtlas`) black.
+  Our own renderer is being built to replace it (`renderer/`, plan in
+  docs/SCENE_RENDERER.md); until it plays a scene, Waywallen does. Details:
+  - `KdeWaywallenPlayer` switches a screen's plugin and sets its `DisplayName` to the
+    target's label in one Plasma script (the name first). Waywallen display ids change on
+    every reconnect, so displays are looked up by name just before each apply, retrying
+    on "not registered". About 2 s after a display registers Waywallen re-applies what it
+    last showed there, so after switching a screen the player waits 3.5 s before applying.
+  - Items are keyed `workshop:<id>` (applied by `--external-id`) or `file:<path>` for
+    Wallpaper Engine's built-in projects, never by Waywallen's own id, which isn't stable.
+  - History rows carry an `engine` JSON column (schema 4) instead of a library item, so
+    Previous/Next step across images and Wallpaper Engine items alike. The rotation picker
+    ignores them; scheduled rotation skips screens playing one.
+  - Waywallen can't report what a display is playing, so "now showing" comes from history.
+  - Sound: Waywallen has a global mute and a per-wallpaper `waywallen.enable_audio`
+    setting (scenes and videos; it applies live), but no level. Every renderer plays as
+    PipeWire app id `org.waywallen.renderer`, so the level is set on those streams with
+    `pactl`, as Plasma's volume control does, and WirePlumber restores it for the next
+    renderer. A level chosen while nothing plays is kept in settings and given to the next
+    renderer once its stream appears. Unmuting also clears a stream mute from the desktop's
+    volume control.
+  - Colour tools read `Image` from the wallpaper plugin's Plasma config. After playing, the
+    player writes one there for Waywallen screens too (`EngineStills`: an ffmpeg frame for
+    videos, else the Workshop preview, GIFs as a PNG of the first frame). Waywallen ignores
+    the key, and writing it doesn't reconnect the display; it does change Plasma's config,
+    which is what config watchers notice, since changing items within Waywallen doesn't.
+- Our own player (opt-in, `WALLPAPER_FETCHER_ENGINE`): `builtin` plays everything through
+  our Plasma plugin (`plasma/`) and renderer (`KdeBuiltinPlayer`), which the app copies
+  out of the AppImage into `~/.local/share`. `auto` (`KdeAutoPlayer`) asks the renderer
+  per scene (`wallpaper-fetcher-renderer check`, cached by `SceneSupportChecker`) and
+  sends what it can't draw faithfully to Waywallen. Videos and web pages always go to
+  ours. Unset, Waywallen plays everything. Details in docs/SCENE_RENDERER_LOG.md.
 
 ## Known risks
 1. Fold cover screen relies on undocumented One UI `which` bits. Works on One UI 9 /
@@ -198,3 +235,5 @@ desktop monitors and the Fold's screens use the same model.
 2. API key storage on KDE needs KWallet's Secret Service to be enabled (check in Phase 2).
 3. WorkManager timing on Android is approximate and can be delayed further by battery
    saving (Doze, app standby).
+4. Waywallen is young (0.x) and its CLI's JSON isn't documented as stable; the parsing is
+   covered by tests against saved output (`test/fixtures/waywallen/`).
