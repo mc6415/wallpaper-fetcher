@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Written by Wallpaper Fetcher through Plasma's scripting API; see
+     packages/core/lib/src/setters/linux/kde_setter.dart. -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+                          http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <!-- image, video, web or scene. -->
+        <entry name="Kind" type="String">
+            <default>image</default>
+        </entry>
+        <!-- The file, URL or Wallpaper Engine project folder to show. -->
+        <entry name="Source" type="String">
+            <default></default>
+        </entry>
+        <!-- A still shown under the moving wallpaper until its first frame,
+             instead of it on the lock screen, and if it can't play. The key
+             is Image, as in Plasma's image plugin, so tools that read the
+             wallpaper image from there find it. -->
+        <entry name="Image" type="String">
+            <default></default>
+        </entry>
+        <!-- Image.FillMode: 0 stretch, 1 fit, 2 crop, ... -->
+        <entry name="FillMode" type="Int">
+            <default>2</default>
+        </entry>
+        <entry name="Fps" type="Int">
+            <default>30</default>
+        </entry>
+        <!-- Sound for videos and web pages: 0 to 100. -->
+        <entry name="Volume" type="Int">
+            <default>100</default>
+        </entry>
+        <entry name="Muted" type="Bool">
+            <default>true</default>
+        </entry>
+        <!-- This wallpaper's own sound is off (the app's per-item switch),
+             whatever Volume and Muted say. -->
+        <entry name="Silent" type="Bool">
+            <default>false</default>
+        </entry>
+        <!-- The user's values for the wallpaper's own properties: a JSON
+             object over project.json's, from the app. -->
+        <entry name="Properties" type="String">
+            <default></default>
+        </entry>
+        <!-- Scenes that respond to sound listen to what the system plays
+             while they're drawn, as in Wallpaper Engine. Off: they get
+             silence. -->
+        <entry name="AudioResponse" type="Bool">
+            <default>true</default>
+        </entry>
+        <!-- wallpaper-fetcher-renderer, started when a scene needs it and
+             none is running. The app copies it out of the AppImage, whose
+             mount path changes each run. -->
+        <entry name="Renderer" type="String">
+            <default></default>
+        </entry>
+        <!-- Stop moving while a maximised or full-screen window covers the
+             screen. -->
+        <entry name="PauseWhenCovered" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="ShowDiagnostics" type="Bool">
+            <default>false</default>
+        </entry>
+    </group>
+</kcfg>

@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Description": "Images, videos, web pages and Wallpaper Engine scenes set by Wallpaper Fetcher",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "dev.mcoombes.wallpaperfetcher",
+        "Name": "Wallpaper Fetcher",
+        "Version": "1"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}
