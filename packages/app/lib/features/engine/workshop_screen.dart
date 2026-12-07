@@ -6,7 +6,7 @@ import '../../platform/files.dart';
 import '../../providers.dart';
 import '../../widgets/common.dart';
 import '../browse/remote_tile.dart' show TileBadge;
-import 'engine_preview.dart' show engineTypeIcon;
+import 'engine_preview.dart' show BrowserTimedImage, engineTypeIcon;
 import 'engine_sheet.dart';
 import 'steam_sign_in.dart';
 import 'workshop_controller.dart';
@@ -263,8 +263,8 @@ class WorkshopTile extends ConsumerWidget {
             children: [
               ColoredBox(color: theme.colorScheme.surfaceContainerHighest),
               if (item.previewUrl case final url?)
-                Image.network(
-                  workshopThumbnail(url),
+                Image(
+                  image: BrowserTimedImage(NetworkImage(workshopThumbnail(url))),
                   fit: BoxFit.cover,
                   frameBuilder: (context, child, frame, sync) => AnimatedOpacity(
                     opacity: frame == null ? 0 : 1,
@@ -426,7 +426,11 @@ class WorkshopSheet extends ConsumerWidget {
                   aspectRatio: 16 / 9,
                   child: ColoredBox(
                     color: Colors.black,
-                    child: Image.network(url, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox()),
+                    child: Image(
+                      image: BrowserTimedImage(NetworkImage(url)),
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const SizedBox(),
+                    ),
                   ),
                 ),
               ),
