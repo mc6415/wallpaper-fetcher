@@ -354,7 +354,7 @@ class SettingsScreen extends ConsumerWidget {
               const ListTile(
                 leading: Icon(Icons.info_outline),
                 title: Text('Stagehand'),
-                subtitle: Text('Version 0.6.3'),
+                subtitle: Text('Version 0.7.0'),
               ),
               ListTile(
                 leading: const Icon(Icons.description_outlined),

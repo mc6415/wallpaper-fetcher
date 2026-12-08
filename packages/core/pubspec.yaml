@@ -1,7 +1,7 @@
 name: wallpaper_core
 description: Core logic for Stagehand (sources, library, wallpaper setters). Plain Dart, no Flutter.
 publish_to: none
-version: 0.6.3
+version: 0.7.0
 
 environment:
   sdk: ^3.14.0

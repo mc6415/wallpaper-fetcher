@@ -1,7 +1,7 @@
 name: wallpaper_fetcher_cli
 description: Command-line controls for Stagehand (for keyboard shortcuts and scripts).
 publish_to: none
-version: 0.6.3
+version: 0.7.0
 
 environment:
   sdk: ^3.14.0
